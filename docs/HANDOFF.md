@@ -1,8 +1,8 @@
-# Handoff — Stage 3 Complete Game
+# Handoff — Stage 3.1 Complete Game
 
 **Game:** RUBRIC: The Unbound Folio
 **Branch:** `stage3-full-game` (preserve `main`)
-**Stage:** AI Relay Race, Stage 3 — full game development
+**Stage:** AI Relay Race, Stage 3.1 — full game + playtest fixes
 **Developer:** DeepSeek V4.1 Flash Extra High via OpenHands
 **GDD:** `rubric_the_unbound_folio_game_design_document.md` — unmodified
 
@@ -13,6 +13,7 @@
 The repository contains a complete, playable campaign:
 
 - 8 chapters, 37 spreads: 5 per chapter plus 2 epilogue spreads.
+- 1 standalone Tutorial spread: “The First Lesson”, reachable from the title, with six notes and a lesson-complete card.
 - 4 bosses: Chimera of Misprints, Leviathan of the Uncharted Edge, Pumice Wraith, Cinder-Moth Swarm.
 - 3 escape/set-piece spreads: 1-5 rising ink, 3-5 pigment surge, 5-5 astrolabe gauntlet.
 - 52 Gold-Leaf Seals, 24 Pigment Vials, notes, and ribbon checkpoints.
@@ -20,9 +21,25 @@ The repository contains a complete, playable campaign:
 - Title, Continue/New Game, chapter select, settings, controls, credits, pause, spread complete, chapter complete, and FINIS.
 - Procedural audio, accessibility settings, and a versioned save.
 
-**Tests:** `npm test` → 59/59 passing (three consecutive runs). `npm run validate` → 37/37 spreads valid. `npm run build` → `dist/rubric.html` (~278 kB) boots and plays.
+**Tests:** `npm test` → 62/62 passing (three consecutive runs). `npm run validate` → 37/37 spreads valid. `npm run build` → `dist/rubric.html` (~290 kB) boots and plays.
 
-**Browser verification:** Chrome at 1920×1080, headless via CDP. Full 37-spread teleport playthrough reached FINIS. Reload → Continue worked. AudioContext reached `running` after a trusted click. 61 FPS on 1-1 and 7-5. No JavaScript exceptions (only a favicon 404).
+**Browser verification:** Chrome at 1920×1080, headless via CDP. Full 37-spread teleport playthrough reached FINIS. Reload → Continue worked. AudioContext reached `running` after a trusted click. ~30 FPS in headless software-rendered Chrome on 1-1 and 7-5 (29.3 FPS for the Stage 3 build under the same conditions). No JavaScript exceptions (only a favicon 404). The Tutorial, note toggle, fold bridge, pin, bell, dive, and lesson-complete card were also played. The built file was re-tested after the `HH` export fix and a platform jump now stays finite.
+
+---
+
+## 1a. Stage 3.1 playtest pass (most recent)
+
+The complete build was played and the following were fixed or added:
+
+- **Jump teleport root cause.** The single-file bundler exported only `HW` from `export const HW = 9, HH = 13;`. `World` got `HH = undefined`, set `player.y = NaN`, and `glow()` threw on the non-finite light. The sprite appeared at the top-right corner until respawn. Fixed in `src/entities/player.js` (separate exports), `tools/bundle.js` (export every top-level name), `src/render/palette.js` (non-finite guard), and `src/render/renderer.js` (per-frame transform reset). `tests/build.test.js` guards the export.
+- **Rubric readability.** Redesigned player art in `src/render/actors.js`: hood, collar, eyes, feet, ribbon, run/idle/air/skid poses, blinking, facing, and a quill pen with a visible slash arc.
+- **Facing.** `Player.facing` now follows travel and input; the art flips the nib and eyes.
+- **Notes.** Per-note text via `def.notes[]`; `G` toggles open/closed; duplicate hint removed; note box is readable.
+- **Split-Nib.** Kills Hares, Chargers, Beetles, and Moths on a forward strike; snails still require a pogo. The tutorial teaches the bell and pogo.
+- **Tutorial.** `src/levels/tutorial.js` + `tests/tutorial.test.js`; title action `tutorial`, intro, HUD label, and completion action `tutorial-done`.
+- **4-5.** Exit moved to the arena floor so the Leviathan spread is reliably completable.
+
+The next developer should read `docs/KNOWN_BUGS.md` “Fixed in this pass” and re-run the browser procedure, especially the built file.
 
 ---
 
@@ -50,6 +67,7 @@ The repository contains a complete, playable campaign:
 - Wax Pins: 1 in Chapter III, 2 in Chapter V; pin and recall.
 - Under-script, gold leaf, wind gusts, updrafts, surges, blades, thorns, acid, char.
 - 8 enemy types and 4 bosses with damage, hurt flash, and defeat states.
+- A standalone Tutorial with fold, pin, blot, dive/burst, nib/bell, pogo, notes, checkpoints, and an exit.
 
 ### Presentation and shell
 
@@ -68,7 +86,7 @@ The repository contains a complete, playable campaign:
 - 120 Hz fixed-step simulation.
 - Single-file build with a scoped module registry.
 - Level builder, ASCII dumper, validator.
-- 59 automated tests including 37 bot runs.
+- 62 automated tests including 38 bot runs and a build-export regression test.
 
 ---
 
@@ -81,9 +99,9 @@ Read `docs/DEVIATIONS.md` and `docs/KNOWN_BUGS.md` for the full list. The short 
 3. **Partial assists.** No game-speed slider or extended imprint duration; the other Scribe's Aids exist.
 4. **Audio.** No fold/submerge low-pass filter; procedural themes are short.
 5. **Fold/volvelle presentation.** 2.5D skew, not a curved mesh; orbiting rectangular planks, not curved collision.
-6. **Backup routes.** 3-5, 4-2, 6-2, 6-3, and 7-4 have extra vines/bridges/ladders so the bot can finish. Some intended fold/pin solutions are now optional.
+6. **Backup routes.** 3-5, 4-2, 6-2, 6-3, and 7-4 have extra vines/bridges/ladders so the bot can finish; 4-5 now has its exit on the arena floor. Some intended fold/pin solutions are optional. The tutorial bridge can also be jumped.
 7. **Boss art.** Stylized/cute; not final key art.
-8. **Human playtest.** Not done. The bot proves a route exists, not that it is fun.
+8. **Human playtest.** Still not done. The bot proves a route exists, not that it is fun. Pogo timing and the tutorial’s pacing are the first things to test with a person.
 9. **Platforms.** Chrome only; no touch, gamepad, or localization.
 
 ---
@@ -106,6 +124,7 @@ Read `docs/DEVIATIONS.md` and `docs/KNOWN_BUGS.md` for the full list. The short 
 | Projectiles | `src/entities/projectiles.js` |
 | Level builder | `src/levels/build.js` |
 | Chapter data | `src/levels/chapter1.js` … `chapter7.js`, `epilogue.js` |
+| Tutorial data | `src/levels/tutorial.js` |
 | Chapter registry | `src/game/chapters.js` |
 | Save | `src/game/save.js` |
 | Renderer orchestration | `src/render/renderer.js` |
@@ -117,7 +136,7 @@ Read `docs/DEVIATIONS.md` and `docs/KNOWN_BUGS.md` for the full list. The short 
 | Audio | `src/audio/audio.js` |
 | DOM UI | `src/ui/ui.js`, `index.html`, `styles.css` |
 | Tests | `tests/` |
-| Build | `tools/bundle.js` |
+| Build | `tools/bundle.js` (multi-name exports; `tests/build.test.js`) |
 | Dev server | `tools/serve.js` |
 | Validator/ASCII | `tools/validate-levels.js`, `tools/ascii.js` |
 
@@ -161,7 +180,7 @@ Controls:
 - Jump: Space/W/↑ (hold for height)
 - Dive: Shift
 - Nib: X
-- Blot: C
+- Blot: V / I
 - Fold: F
 - Pin: Q
 - Note peek: G

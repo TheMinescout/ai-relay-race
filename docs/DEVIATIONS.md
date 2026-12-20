@@ -29,6 +29,19 @@ The guiding rule was: preserve the identity and the core verbs, ship a complete 
 | Touch/mobile support | Keyboard and mouse only | The layout is responsive, but there are no touch controls. |
 | Localization | English only | No i18n layer. |
 
+## Playtest-pass changes (Stage 3.1)
+
+These are deliberate changes made after the first complete build was played.
+
+| Change | Why |
+|---|---|
+| Added **Tutorial: The First Lesson** on the title screen | The GDD assumes the player learns the verbs in context; the finished build needed a safe, explicit teaching page. It is a standalone spread, not campaign content. |
+| Note reading is **tap G to toggle**, not hold | Holding a key while reading a long note was awkward and conflicted with movement. The note box now stays open until G is tapped again or the player leaves the note. |
+| **Rubric's sprite was redesigned** (hood, eyes, feet, ribbon, quill) | Playtest feedback: the old sprite was hard to read and did not clearly face left/right. The new sprite keeps the vermilion ink-sprite identity but reads at gameplay scale. |
+| **Split-Nib kills more enemy types** (Hare, Charger, Beetle, Moth) | Playtest feedback: the nib did not feel useful. It now has a clear offensive role, while snails still require a pogo and remain a teaching tool. |
+| **4-5 exit moved to the arena floor** | The boss arena's exit was on a high ledge the bot could not reliably reach after the fight. The floor exit is readable and preserves the Leviathan fight. |
+| **Glow guard and per-frame transform reset** | Defensive fixes after the NaN/teleport investigation. They do not change intended visuals; they prevent one bad light or transform from aborting a frame. |
+
 ## The spread-count decision
 
 The GDD's 12–16 spreads per chapter would be roughly 90–120 handcrafted rooms. The shipped build has 37. Given the relay stage's time budget, the choice was to make every shipped room distinct, mechanically readable, and verified rather than to ship a large number of thin rooms.

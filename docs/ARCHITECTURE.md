@@ -65,7 +65,7 @@ The fold home side is the invariant that makes collision predictable: geometry o
 
 ## Level data (`src/levels/`)
 
-Each chapter module exports `CHAPTERn` with `{ number, name, blurb, spreads }`. A spread is built with `Spread` (`src/levels/build.js`):
+Each chapter module exports `CHAPTERn` with `{ number, name, blurb, spreads }`. `src/levels/tutorial.js` exports `TUTORIAL_CHAPTER` in the same shape, with `id: "1-0"`; it is loaded by the title's Tutorial action, not by the campaign registry. A spread is built with `Spread` (`src/levels/build.js`):
 
 ```js
 const s = new Spread();
@@ -76,7 +76,7 @@ s.region({ type: 'surge', speed: 22, delay: 3 });
 return s.def(M('1-1', 'The First Word', 'A subtitle', { note: {...} }));
 ```
 
-The builder is intentionally small: `set`, `fill`, `row`, `plat`, `pit`, `acid`, `vine`, `gold`, `under`, `char`, `callig`, `thorn`, `start`, `exit`, `note`, `check`, `enemy`, `seal`, `vial`, `region`, `floor`, `addDeco`, `def`. It writes a tile grid plus an entity list; `parseLevel` and `validateLevel` (`src/world/level.js`) normalize and check it.
+The builder is intentionally small: `set`, `fill`, `row`, `plat`, `pit`, `acid`, `vine`, `gold`, `under`, `char`, `callig`, `thorn`, `start`, `exit`, `note`, `check`, `enemy`, `seal`, `vial`, `region`, `floor`, `addDeco`, `def`. It writes a tile grid plus an entity list; `parseLevel` and `validateLevel` (`src/world/level.js`) normalize and check it. Notes can carry a single `def.note` or an ordered `def.notes[]`; the runtime `Note` objects receive the matching text.
 
 Adding a spread is a data change, not an engine change. The test suite automatically includes it in the 37-spread validation and bot run.
 
@@ -137,7 +137,7 @@ The Cherub wind gust uses a finite `gust` lifetime and a `gustAdded` flag; witho
 - `palette.js` parses hex and `rgb()` strings and provides `shade`, `rgba`, `mix`, and the colorblind variants.
 - `fx.js` is the particle pool (splashes, gold dust, embers, ash, boss bursts, death dissolve).
 
-The renderer is intentionally painterly rather than sprite-based: every visual is drawn with canvas paths, so there are no external assets to load or license.
+The renderer is intentionally painterly rather than sprite-based: every visual is drawn with canvas paths, so there are no external assets to load or license. `Renderer.render()` resets the canvas transform at the start of every frame; `glow()` ignores non-finite coordinates so one bad light cannot abort the frame.
 
 ## Audio (`src/audio/audio.js`)
 
@@ -153,6 +153,7 @@ The renderer is intentionally painterly rather than sprite-based: every visual i
 - All panels live in `index.html` as hidden sections; `ui.show(name)` toggles them.
 - `ui.title(save)`, `ui.chapters(save)`, `ui.intro(...)`, `ui.hud(on)`, `ui.spreadComplete(...)`, `ui.chapterComplete(...)`, `ui.complete(...)`, `ui.pause(on)`, `ui.settings(settings)`, `ui.controls()`, `ui.credits()`.
 - The HUD is DOM, not canvas: counts, spread label, timer, pips, boss bar, control legend, note prompt, toast.
+- Notes use a persistent parchment box: `G` toggles `Game.noteOpen`; the note text comes from the runtime `Note` object, and the box is hidden when the player leaves the note.
 - Buttons use `data-action` and a single delegated click handler in `Game`; keyboard shortcuts call the same `action()`.
 - Settings inputs are read into `save.settings`, applied to audio/world, and persisted.
 
@@ -171,12 +172,12 @@ The bundler:
 
 1. Recursively reads the module graph from `src/main.js`.
 2. Rewrites relative `import` statements into `__require('id')` destructuring.
-3. Rewrites `export` declarations into local declarations plus `__exports.name = name`.
+3. Rewrites `export` declarations into local declarations plus `__exports.name = name`. It exports **every** top-level name in a multi-name declaration such as `export const HW = 9, HH = 13;`.
 4. Wraps each module in `__mods[id] = function (__exports, __require) { ... }`.
 5. Inlines `styles.css` and the module registry into `index.html`.
 6. Writes `dist/rubric.html`.
 
-It supports the forms used in this repo: named imports, `as`, default imports, and `export const/let/var/class/function` plus `export {}`. See `docs/KNOWN_BUGS.md` before adding dynamic imports or re-exports.
+It supports the forms used in this repo: named imports, `as`, default imports, multiple names in one `export const/let/var`, `export class/function`, and `export {}`. `tests/build.test.js` builds the file and checks that `HH` is exported and the tutorial is present. See `docs/KNOWN_BUGS.md` before adding dynamic imports or re-exports.
 
 ## Testing architecture
 
@@ -196,12 +197,12 @@ It supports the forms used in this repo: named imports, `as`, default imports, a
 4. **Input latch on pause/resume.** `Game.pause()`/`resume()` call `input.latch()`.
 5. **Wind gusts are finite.** The Cherub's `gustAdded` flag prevents per-frame accumulation.
 6. **Blot refills pips on dry ground.** The player resets `groundTime` on splat/landing.
-7. **The bundler has no top-level scope sharing.** Each module is a function; do not assume a name from another module is global.
+7. **The bundler has no top-level scope sharing.** Each module is a function; do not assume a name from another module is global. Every name a module imports must be explicitly exported by its source module; `HH` was once missed because it shared a declaration with `HW`.
 8. **The save key is versioned.** Changing the shape requires a migration or a new key.
 
 ## Performance notes
 
 - 37 spreads, ~5k lines of source; no runtime dependencies.
-- Headless Chrome measured 61 FPS at 1920×1080 on 1-1 and 7-5.
+- Headless Chrome with software rendering measured ~30 FPS at 1920×1080 on 1-1 and 7-5; the Stage 3 build measured 29.3 FPS under the same conditions. The fixed step keeps physics stable at this rate.
 - Particle counts are capped; the renderer culls off-camera entities.
 - The main cost is the layered parchment background; it is redrawn each frame but uses cheap gradients and cached path data.

@@ -302,7 +302,7 @@ export class World {
       }
       if (e instanceof Moth && !e.dim && dir === 'down') { p.die(); return; }
       if (dir === 'down') { this.killEnemy(e); p.pogo(); this.emit('pogo'); return; }
-      if (e instanceof Spider || e instanceof Mite) { this.killEnemy(e); p.nibHit = true; this.emit('snip'); return; }
+      if (e instanceof Spider || e instanceof Mite || e instanceof Hare || e instanceof Charger || e instanceof Beetle || (e instanceof Moth && !e.dim)) { this.killEnemy(e); p.nibHit = true; this.emit('snip'); return; }
       e.hurtT = 0.9; p.nibHit = true; this.emit('clang');
       this.fx.burst(r.x + r.w / 2, r.y + r.h / 2, 6, { color: '#d9a82b', speed: 90, size: 2 });
       return;

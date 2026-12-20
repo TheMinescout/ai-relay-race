@@ -39,6 +39,7 @@ export function roundRect(ctx, x, y, w, h, r) {
   else { ctx.beginPath(); ctx.rect(x, y, w, h); }
 }
 export function glow(ctx, x, y, r, color, alpha = 1) {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(r)) { if (typeof console !== 'undefined') console.warn('glow skipped non-finite', x, y, r); return; }
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, rgba(color, alpha));
   g.addColorStop(0.45, rgba(color, alpha * 0.35));

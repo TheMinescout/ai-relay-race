@@ -49,7 +49,10 @@ export function parseLevel(def) {
     else if (ch === 'V') out.vials.push({ x, y });
     else if (ch === 'b') out.bouncers.push({ x, y });
     else if (ch === 'L') out.bells.push({ x, y });
-    else if (ch === 'n') out.notes.push({ x, y, text: def.note?.text ?? '', who: def.note?.who ?? 'Sir Cochlea' });
+    else if (ch === 'n') {
+      const nn = def.notes?.[out.notes.length] || def.note || {};
+      out.notes.push({ x, y, text: nn.text ?? '', who: nn.who ?? 'Sir Cochlea' });
+    }
     else if (ch !== '.' && ch !== '~' && CHAR_TILE[ch] === undefined) errors.push(`unknown char '${ch}' at ${x},${y}`);
   }
   if (!out.start) errors.push('no player start (P)');

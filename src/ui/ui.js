@@ -109,7 +109,7 @@ export class UI {
 
   intro({ chapter, spread, roman, note }) {
     this.el('intro-roman').textContent = roman;
-    this.el('intro-chapter-name').textContent = `Chapter ${roman} · ${chapter.name}`;
+    this.el('intro-chapter-name').textContent = chapter.tutorial ? 'Tutorial' : `Chapter ${roman} · ${chapter.name}`;
     this.el('intro-spread-title').textContent = spread.title;
     this.el('intro-spread-sub').textContent = spread.subtitle || '';
     this.el('intro-blurb').textContent = chapter.blurb || '';
@@ -123,12 +123,26 @@ export class UI {
   }
 
   spreadComplete({ spread, seals, sealsMax, vial, vialMax, time, deaths }) {
+    const next = this.el('btn-next-spread');
+    if (next) { next.textContent = 'Next Spread'; next.dataset.action = 'next-spread'; }
     this.el('spread-complete-title').textContent = spread.title;
     this.el('spread-complete-sub').textContent = `${spread.id} · restored`;
     this.el('stat-seals').textContent = `${seals} / ${sealsMax}`;
     this.el('stat-vial').textContent = vialMax ? (vial ? 'found' : 'missed') : '—';
     this.el('stat-time').textContent = fmtTime(time);
     this.el('stat-deaths').textContent = String(deaths);
+    this.show('spread');
+  }
+
+  lessonComplete({ time, deaths, seals, sealsMax, vial }) {
+    this.el('spread-complete-title').textContent = 'The Lesson Ends';
+    this.el('spread-complete-sub').textContent = 'Tutorial · every mark learned';
+    this.el('stat-seals').textContent = `${seals} / ${sealsMax}`;
+    this.el('stat-vial').textContent = vial ? 'found' : 'missed';
+    this.el('stat-time').textContent = fmtTime(time);
+    this.el('stat-deaths').textContent = String(deaths);
+    const next = this.el('btn-next-spread');
+    if (next) { next.textContent = 'Enter the Folio'; next.dataset.action = 'tutorial-done'; }
     this.show('spread');
   }
 
@@ -173,7 +187,7 @@ export class UI {
   }
 
   setHud(world, chapter, spread, elapsed, spreadIndex, spreadTotal) {
-    this.el('hud-chapter').textContent = `Chapter ${ROMAN[CHAPTERS.indexOf(chapter)] || ''} · ${chapter.name}`;
+    this.el('hud-chapter').textContent = chapter.tutorial ? 'Tutorial' : `Chapter ${ROMAN[CHAPTERS.indexOf(chapter)] || ''} · ${chapter.name}`;
     this.el('hud-spread').textContent = `${spread.id} · ${spread.title}  (${spreadIndex + 1}/${spreadTotal})`;
     const sealsMax = spreadSealCount(spread), vialsMax = spreadVialCount(spread);
     this.el('hud-seals').textContent = `${world.sealsTaken}/${sealsMax}`;
@@ -192,12 +206,14 @@ export class UI {
     } else bossBox.classList.add('hidden');
   }
 
-  note(note, peek) {
+  note(note, open) {
     const box = this.el('note-box');
     if (!note) { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
     this.el('note-who').textContent = note.who || 'Sir Cochlea';
-    this.el('note-text').textContent = peek ? note.text : 'Hold G to read Sir Cochlea’s note.';
+    this.el('note-text').textContent = open ? note.text : 'Tap G to read this note.';
+    const key = box.querySelector('.note-key');
+    if (key) key.innerHTML = open ? 'tap <kbd>G</kbd> to close' : 'tap <kbd>G</kbd> to read';
   }
 
   hint(text) {

@@ -41,7 +41,30 @@ async function load(file) {
     return `const ${importBinding(clause, depId)};`;
   });
 
-  src = src.replace(/^export\s+(const|let|var|class|function)\s+([A-Za-z0-9_$]+)/gm, (full, kind, name) => {
+  // Export every name in a declaration: `export const A = 1, B = 2;` must export both.
+  // Split only on top-level commas so object/array/parameter commas do not create fake names.
+  const splitTopLevel = (text) => {
+    const parts = []; let cur = '', depth = 0, quote = null;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quote) { cur += ch; if (ch === quote && text[i - 1] !== '\\') quote = null; continue; }
+      if (ch === '"' || ch === "'" || ch === '`') { quote = ch; cur += ch; continue; }
+      if (ch === '(' || ch === '[' || ch === '{') depth++;
+      else if (ch === ')' || ch === ']' || ch === '}') depth--;
+      if (ch === ',' && depth === 0) { parts.push(cur); cur = ''; continue; }
+      cur += ch;
+    }
+    if (cur.trim()) parts.push(cur);
+    return parts;
+  };
+  src = src.replace(/^export\s+(const|let|var)\s+([^;]+);/gm, (full, kind, decl) => {
+    for (const part of splitTopLevel(decl)) {
+      const name = part.trim().split(/\s*=\s*/)[0].trim();
+      if (/^[A-Za-z_$][\w$]*$/.test(name)) exported.add(name);
+    }
+    return `${kind} ${decl};`;
+  });
+  src = src.replace(/^export\s+(class|function)\s+([A-Za-z0-9_$]+)/gm, (full, kind, name) => {
     exported.add(name);
     return `${kind} ${name}`;
   });

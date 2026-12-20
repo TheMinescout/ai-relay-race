@@ -2,7 +2,8 @@
 // Position (x,y) is the CENTER of the collision box (2*HW x 2*HH px).
 import { PHYS as P, TILE } from '../core/config.js';
 
-export const HW = 9, HH = 13;
+export const HW = 9;
+export const HH = 13;
 const approach = (v, t, d) => (v < t ? Math.min(v + d, t) : Math.max(v - d, t));
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
@@ -64,6 +65,10 @@ export class Player {
     }
     // blot
     if (input.pressed('blot') && w.abilities.blot && this.pips > 0 && !this.slam) this.startBlot();
+
+    // face the direction of travel (also in the air when momentum carries the body)
+    if (ax !== 0) this.facing = ax;
+    else if (!this.grounded && Math.abs(this.vx) > 30) this.facing = Math.sign(this.vx);
 
     // horizontal
     if (this.wallLock <= 0) {

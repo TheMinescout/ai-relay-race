@@ -17,6 +17,14 @@ This is the feature inventory for the playable build on `stage3-full-game`. It l
 
 **37 spreads**, **8 chapters**, **4 bosses**, **3 escape/set-piece spreads**, and a playable epilogue.
 
+### Tutorial
+
+- **Tutorial** on the title screen: “The First Lesson”, a standalone practice page built with the same `Spread` builder.
+- Six Sir Cochlea notes, one per station, each with its own text.
+- Teaches movement, variable jump, page-fold, wax pin, blot-drop, ink-dive/burst, Split-Nib/bell, pogo, note reading, checkpoints, and the page-corner exit.
+- Ends with “The Lesson Ends” card and buttons to enter 1-1, re-read, or return to the Folio.
+- Not part of campaign save progression; it is always available.
+
 ## Movement and platforming
 
 - High-acceleration run with fast turn-around and a red-ink skid curl.
@@ -30,9 +38,9 @@ This is the feature inventory for the playable build on `stage3-full-game`. It l
 ## Ink verbs
 
 - **Ink-Dive / Ink-Burst** — hold DIVE in wet ink to swim in 8 directions at 1.6× run speed; burst out at 1.85× with momentum decay; gold leaf multiplies the burst.
-- **Split-Nib Strike** — forward/up slash; downward **Pogo Bounce** on enemies, seals, and thorn surfaces; refreshes air control.
+- **Split-Nib Strike** — forward/up slash; downward **Pogo Bounce** on enemies, seals, and thorn surfaces; refreshes air control. Hares, Chargers, Beetles, and Moths are killed by a forward strike; snails clang unless pogoed.
 - **Blot-Drop** — 3 ink pips, refilled on dry ground or in wet ink; airborne drop becomes a fast slam; leaves a 2.5-tile wet patch that is diveable and transferable.
-- **Wax Pins** — 1 pin from Chapter III, 2 from Chapter V; pin a folded plank/bridge/lantern to keep it on your side after unfolding; recall with the same key.
+- **Wax Pins** — 1 pin from Chapter III, 2 from Chapter V; pin a folded plank/bridge/lantern to keep it on your side after unfolding; recall with the same key. The tutorial teaches it on a folded bridge.
 - **Crease-Vault** — jump within 1.5 tiles of the active crease during the fold snap window for a 1.4× jump and gold dust.
 - **Wet-Ink Blotting** — folding stamps wet ink onto bare parchment on the opposite side; the imprint stays diveable for 4 seconds, then dries to a gray sketch.
 - **Anti-crush ink-squirt** — folding onto Rubric pushes them to the nearest open tile instead of killing them; a fully blocked fold snaps back with a paper-jam sound.

@@ -221,7 +221,7 @@ body.colorblind{--vermilion:#e69f00;--vermilion-deep:#8a5a00;--emerald:#0072b2;-
       <div id="note-box" class="hidden">
         <div id="note-who">Sir Cochlea</div>
         <div id="note-text"></div>
-        <div class="note-key">press <kbd>G</kbd> to peek</div>
+        <div class="note-key">tap <kbd>G</kbd> to read</div>
       </div>
       <div id="hud-controls" class="smallcaps">← → move · <kbd>Space</kbd> jump · <kbd>Shift</kbd> dive · <kbd>X</kbd> nib · <kbd>F</kbd> fold · <kbd>Q</kbd> pin · <kbd>Esc</kbd> pause</div>
     </div>
@@ -236,9 +236,10 @@ body.colorblind{--vermilion:#e69f00;--vermilion-deep:#8a5a00;--emerald:#0072b2;-
         <nav class="menu-list" aria-label="Main menu">
           <button class="rubric-btn primary" data-action="continue" id="btn-continue">Continue</button>
           <button class="rubric-btn" data-action="new">New Game</button>
+          <button class="rubric-btn" data-action="tutorial">Tutorial</button>
           <button class="rubric-btn" data-action="chapters">Chapters</button>
           <button class="rubric-btn" data-action="settings">Settings</button>
-          <button class="rubric-btn" data-action="controls">Controls &amp; Tutorial</button>
+          <button class="rubric-btn" data-action="controls">Controls &amp; Moves</button>
           <button class="rubric-btn" data-action="credits">Credits</button>
         </nav>
         <div class="title-footer">
@@ -273,7 +274,7 @@ body.colorblind{--vermilion:#e69f00;--vermilion-deep:#8a5a00;--emerald:#0072b2;-
           <button class="rubric-btn primary" data-action="begin" id="btn-begin">Turn the Page</button>
           <button class="rubric-btn small" data-action="chapters">Folio</button>
         </div>
-        <div class="intro-keys smallcaps">Move ← → · Jump Space · Dive Shift · Nib X · Fold F · Pin Q · Blot V · Peek G</div>
+        <div class="intro-keys smallcaps">Move ← → · Jump Space · Dive Shift · Nib X · Fold F · Pin Q · Blot V · Note G</div>
       </div>
     </section>
     <section id="screen-pause" class="screen" data-screen="pause">
@@ -334,7 +335,7 @@ body.colorblind{--vermilion:#e69f00;--vermilion-deep:#8a5a00;--emerald:#0072b2;-
               <tr><td><kbd>V</kbd> / <kbd>I</kbd></td><td>Blot-Drop</td></tr>
               <tr><td><kbd>F</kbd> / <kbd>E</kbd></td><td>Page-Fold</td></tr>
               <tr><td><kbd>Q</kbd> / <kbd>U</kbd></td><td>Wax Pin</td></tr>
-              <tr><td><kbd>G</kbd></td><td>Peek at Sir Cochlea</td></tr>
+              <tr><td><kbd>G</kbd></td><td>Read / close a note</td></tr>
               <tr><td><kbd>Esc</kbd> / <kbd>P</kbd></td><td>Pause</td></tr>
               <tr><td><kbd>R</kbd></td><td>Return to ribbon</td></tr>
             </table>
@@ -1320,7 +1321,8 @@ __mods["src/entities/player.js"] = function (__exports, __require) {
 // Position (x,y) is the CENTER of the collision box (2*HW x 2*HH px).
 const { PHYS: P, TILE } = __require("src/core/config.js");
 
-const HW = 9, HH = 13;
+const HW = 9;
+const HH = 13;
 const approach = (v, t, d) => (v < t ? Math.min(v + d, t) : Math.max(v - d, t));
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
@@ -1382,6 +1384,10 @@ class Player {
     }
     // blot
     if (input.pressed('blot') && w.abilities.blot && this.pips > 0 && !this.slam) this.startBlot();
+
+    // face the direction of travel (also in the air when momentum carries the body)
+    if (ax !== 0) this.facing = ax;
+    else if (!this.grounded && Math.abs(this.vx) > 30) this.facing = Math.sign(this.vx);
 
     // horizontal
     if (this.wallLock <= 0) {
@@ -1636,6 +1642,7 @@ class Player {
 }
 
 __exports["HW"] = HW;
+__exports["HH"] = HH;
 __exports["Player"] = Player;
 };
 __mods["src/entities/projectiles.js"] = function (__exports, __require) {
@@ -1859,6 +1866,7 @@ class Spread {
 }
 
 __exports["W"] = W;
+__exports["H"] = H;
 __exports["Spread"] = Spread;
 };
 __mods["src/levels/chapter1.js"] = function (__exports, __require) {
@@ -2201,7 +2209,7 @@ function leviathan() {
   const s = new Spread();
   s.floor(16);
   s.plat(3, 12, 5); s.plat(14, 10, 5); s.plat(25, 12, 5); s.plat(12, 5, 8); s.plat(24, 3, 6);
-  s.start(15, 15); s.exit(27, 2); s.note(4, 15); s.check(15, 9);
+  s.start(15, 15); s.exit(30, 15); s.note(4, 15); s.check(15, 9);
   s.seal(5, 10); s.seal(26, 10);
   s.addDeco({ type: 'wave', x: 0, y: 15, w: 32 });
   s.addDeco({ type: 'compass', x: 16, y: 6 });
@@ -2548,6 +2556,80 @@ const EPILOGUE = {
 
 __exports["EPILOGUE"] = EPILOGUE;
 };
+__mods["src/levels/tutorial.js"] = function (__exports, __require) {
+// The tutorial page. A safe, linear lesson that demonstrates every verb before the folio begins.
+const { Spread } = __require("src/levels/build.js");
+
+const NOTES = [
+  { who: 'Sir Cochlea', text: 'Tap G to read a note; tap G again to close it. Move with the arrow keys. Jump with Space — hold it for a higher jump. Press F to fold the page, and Q to pin a lifted plank.' },
+  { who: 'Sir Cochlea', text: 'Press V to spend an ink pip and paint a blot. Hold Shift inside wet ink to dive; tap Space to burst out. Try blotting, diving, and bursting up to the high seal.' },
+  { who: 'Sir Cochlea', text: 'Press X to flick your nib. A forward flick rings bells and cuts threads. In the air, hold Down and press X to pogo off a glossy shell.' },
+  { who: 'Sir Cochlea', text: 'This wall is too tall for a plain jump. Pogo off the snail: jump, then hold Down and press X as you come down.' },
+  { who: 'Sir Cochlea', text: 'The black letter is wet inside. Hold Shift to melt in, steer through it, and tap Space to burst out the far side.' },
+  { who: 'Sir Cochlea', text: 'Ribbons are checkpoints. Step into the page-corner folio to finish the lesson. Every mark has a meaning — even the ones that bite.' },
+];
+
+function tutorialSpread() {
+  const s = new Spread();
+  s.floor(16);
+
+  // Fold lesson: a seven-tile chasm, bridged by a plank on the far page.
+  s.pit(2, 7);
+  s.entities.push({ type: 'plat', x: 24, y: 15, w: 6, h: 1 });
+
+  // Start and the first note.
+  s.start(1, 15);
+  s.note(1, 14);
+
+  // Blot practice: a high shelf and a seal above the chasm.
+  s.plat(6, 12, 3); s.seal(7, 10);
+  s.note(9, 14);
+
+  // Jump step and the bell/gate lesson.
+  s.plat(11, 13, 3); s.seal(12, 11);
+  s.entities.push({ type: 'gate', id: 'tut-gate', x: 15, y: 13, w: 1, h: 3, open: 3 });
+  s.entities.push({ type: 'bell', x: 13, y: 12, target: 'tut-gate' });
+  s.note(13, 14);
+
+  // Pogo lesson: a shell below a tall wall.
+  s.enemy('S', 18, 15);
+  s.fill(19, 12, 1, 5, '#');
+  s.note(18, 14);
+
+  // Ink-Dive lesson: a wet blackletter block.
+  s.callig(21, 12, 3, 4);
+  s.note(20, 14);
+
+  // Finish.
+  s.check(27, 14); s.vial(26, 12);
+  s.note(28, 14);
+  s.exit(30, 15);
+
+  s.addDeco({ type: 'dropcap', x: 4, y: 8, char: 'L' });
+  s.addDeco({ type: 'creaseGlow', x: 16, y: 0, h: 18 });
+  s.addDeco({ type: 'flourish', x: 28, y: 12, w: 4 });
+
+  return s.def({
+    id: '1-0', chapter: 1, title: 'The First Lesson', subtitle: 'Every mark has a meaning.',
+    crease: { axis: 'v', x: 16 },
+    abilities: { fold: true, blot: true, pins: 1, unders: false },
+    note: NOTES[0],
+    notes: NOTES,
+    deco: [{ type: 'dropcap', x: 4, y: 8, char: 'L' }],
+  });
+}
+
+const TUTORIAL_CHAPTER = {
+  number: 1,
+  name: 'The First Lesson',
+  blurb: 'A practice page: fold, dive, pogo, blot, pin, read, and finish.',
+  tutorial: true,
+  spreads: [tutorialSpread()],
+};
+
+__exports["TUTORIAL_CHAPTER"] = TUTORIAL_CHAPTER;
+__exports["tutorialSpread"] = tutorialSpread;
+};
 __mods["src/main.js"] = function (__exports, __require) {
 // Boot, fixed-step loop, session flow and the bridge between simulation, renderer, audio and UI.
 const { STEP } = __require("src/core/config.js");
@@ -2557,6 +2639,7 @@ const { Renderer } = __require("src/render/renderer.js");
 const { AudioEngine } = __require("src/audio/audio.js");
 const { UI, fmtTime } = __require("src/ui/ui.js");
 const { CHAPTERS, ROMAN } = __require("src/game/chapters.js");
+const { TUTORIAL_CHAPTER } = __require("src/levels/tutorial.js");
 const { loadSave, writeSave, clearSave, recordSpread, firstPlayableSpread, totalCollected, spreadSealCount, spreadVialCount } = __require("src/game/save.js");
 
 class Game {
@@ -2572,7 +2655,7 @@ class Game {
     this.state = 'title'; this.world = null; this.chapter = CHAPTERS[0]; this.spread = CHAPTERS[0].spreads[0];
     this.ci = 0; this.si = 0; this.elapsed = 0; this.deaths = 0; this.acc = 0;
     this.last = performance.now(); this.newGameArmed = 0; this.returnScreen = 'title';
-    this.audioReady = false; this.controlsT = 0;
+    this.audioReady = false; this.controlsT = 0; this.noteOpen = false; this.noteRef = null; this.tutorial = false;
     this.ui.applyComfort(this.save.settings);
     this.ui.setSettings(this.save.settings);
     this.ui.titleProgress(this.save);
@@ -2619,6 +2702,7 @@ class Game {
   }
 
   showIntro(ci, si) {
+    this.tutorial = false;
     this.ci = ci; this.si = si;
     this.chapter = CHAPTERS[ci]; this.spread = this.chapter.spreads[si];
     this.state = 'intro';
@@ -2627,6 +2711,19 @@ class Game {
     this.ui.hud(false);
     this.ui.pageTurn();
     this.audio.startMusic(this.chapter.number);
+    this.audio.duck(false);
+    this.audio.sfx('page');
+  }
+
+  showTutorialIntro() {
+    this.tutorial = true;
+    this.chapter = TUTORIAL_CHAPTER; this.spread = TUTORIAL_CHAPTER.spreads[0];
+    this.ci = 0; this.si = 0; this.state = 'intro';
+    this.ui.hideToast();
+    this.ui.intro({ chapter: this.chapter, spread: this.spread, roman: '', note: this.spread.note });
+    this.ui.hud(false);
+    this.ui.pageTurn();
+    this.audio.startMusic(1);
     this.audio.duck(false);
     this.audio.sfx('page');
   }
@@ -2642,11 +2739,13 @@ class Game {
     document.getElementById('hud-controls').classList.remove('hidden');
     this.ui.hint('');
     this.ui.note(null);
+    this.noteOpen = false; this.noteRef = null;
     this.ui.pageTurn();
   }
 
   finishSpread() {
     if (this.state !== 'play') return;
+    if (this.tutorial) { this.finishTutorial(); return; }
     const seals = this.world.sealsTaken, sealsMax = spreadSealCount(this.spread);
     const vial = this.world.vialTaken, vialMax = spreadVialCount(this.spread);
     recordSpread(this.save, this.chapter, this.spread, { seals, vial, time: this.elapsed, deaths: this.world.deaths });
@@ -2654,6 +2753,15 @@ class Game {
     writeSave(this.save);
     this.state = 'spread';
     this.ui.spreadComplete({ spread: this.spread, seals, sealsMax, vial, vialMax, time: this.elapsed, deaths: this.world.deaths });
+    this.ui.hud(false);
+    this.audio.sfx('exit');
+    this.audio.duck(true);
+    this.ui.pageTurn();
+  }
+
+  finishTutorial() {
+    this.state = 'spread';
+    this.ui.lessonComplete({ time: this.elapsed, deaths: this.world.deaths, seals: this.world.sealsTaken, sealsMax: spreadSealCount(this.spread), vial: this.world.vialTaken });
     this.ui.hud(false);
     this.audio.sfx('exit');
     this.audio.duck(true);
@@ -2747,6 +2855,7 @@ class Game {
   }
 
   openTitle() {
+    this.tutorial = false;
     this.state = 'title';
     this.ui.titleProgress(this.save);
     this.ui.show('title');
@@ -2801,6 +2910,8 @@ class Game {
         this.showIntro(0, 0);
         break;
       }
+      case 'tutorial': this.showTutorialIntro(); break;
+      case 'tutorial-done': this.tutorial = false; this.transition(() => this.showIntro(0, 0)); break;
       case 'chapters': this.openChapters(); break;
       case 'settings': this.openPanel('settings'); break;
       case 'controls': this.openPanel('controls'); break;
@@ -2901,6 +3012,7 @@ class Game {
       if (this.state !== 'play') { this.acc = 0; return; }
       if (this.input.pressed('pause')) { this.acc = 0; this.pause(); return; }
       if (this.input.pressed('restart')) this.world.respawn();
+      if (this.input.pressed('peek') && this.world.activeNote) this.noteOpen = !this.noteOpen;
       this.world.update(STEP, this.input);
       this.elapsed += STEP;
       this.acc -= STEP;
@@ -2913,10 +3025,12 @@ class Game {
   updateHints() {
     const w = this.world, p = w.player;
     if (w.activeNote) {
-      if (this.input.down('peek')) { this.ui.note(w.activeNote, true); this.ui.hint(''); }
-      else { this.ui.note(null); this.ui.hint('Sir Cochlea left a note here — hold <kbd>G</kbd> to read it.'); }
+      if (this.noteRef !== w.activeNote) { this.noteRef = w.activeNote; this.noteOpen = false; }
+      if (this.noteOpen) { this.ui.note(w.activeNote, true); this.ui.hint(''); }
+      else { this.ui.note(w.activeNote, false); this.ui.hint(''); }
       return;
     }
+    this.noteRef = null; this.noteOpen = false;
     this.ui.note(null);
     if (!this.save.settings.hints) { this.ui.hint(''); return; }
     this.controlsT += STEP;
@@ -2932,6 +3046,7 @@ class Game {
   }
 
   spreadHint() {
+    if (this.tutorial) return 'Tutorial · tap <kbd>G</kbd> to read notes · <kbd>F</kbd> fold · <kbd>Q</kbd> pin · <kbd>Shift</kbd> dive · <kbd>X</kbd> nib · <kbd>V</kbd> blot';
     switch (this.chapter.number) {
       case 1: return 'Move <kbd>←</kbd><kbd>→</kbd> · <kbd>Space</kbd> jump (hold for height) · <kbd>X</kbd> nib · <kbd>F</kbd> fold';
       case 2: return 'Hold <kbd>Shift</kbd> in wet ink to dive; release to burst. Pogo shells with a downward <kbd>X</kbd>.';
@@ -2970,10 +3085,13 @@ const { TAU, hash2, rgba, shade, mix, roundRect, glow } = __require("src/render/
 class ActorPainter {
   drawPlayer(ctx, world, art) {
     const p = world.player;
-    if (p.state === 'dead') { this.splat(ctx, art, p); return; }
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
+    if (p.state === 'dead') { ctx.save(); this.splat(ctx, art, p); ctx.restore(); return; }
     const bob = p.grounded && Math.abs(p.vx) < 10 ? Math.sin(this.t * 2.2) * 1.4 : 0;
     ctx.save();
     ctx.translate(p.x, p.y + 13 + bob);
+    const lean = p.skidT > 0 ? -p.facing * 0.14 : Math.max(-0.1, Math.min(0.1, p.vx / 1600)) * (p.grounded ? 1 : 0.6);
+    ctx.rotate(lean);
     ctx.scale(p.sx, p.sy);
     ctx.translate(-p.x, -(p.y + 13 + bob));
     if (p.state === 'dive') this.diveBody(ctx, art, p);
@@ -2996,76 +3114,186 @@ class ActorPainter {
 
   normalBody(ctx, art, p) {
     const f = p.facing || 1, x = p.x, y = p.y;
-    this.shadow(ctx, x, y + 13, 12);
-    const wave = Math.sin(this.t * 6 + p.x * 0.05) * 3;
-    ctx.strokeStyle = 'rgba(196,42,28,.55)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    const speed = Math.min(1, Math.abs(p.vx) / 280);
+    const run = p.grounded && Math.abs(p.vx) > 25;
+    const cycle = p.time * (8 + speed * 6) + p.x * 0.03;
+    const air = !p.grounded;
+    const rising = air && p.vy < -30;
+    const falling = air && p.vy > 60;
+    const skid = p.skidT > 0;
+    this.shadow(ctx, x, y + 13, 12 + speed * 3);
+
+    // trailing ribbon of wet ink
+    const wave = Math.sin(p.time * 5 + p.x * 0.05) * 3;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(150,22,14,.45)'; ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(x - f * 8, y + 2);
-    ctx.quadraticCurveTo(x - f * (18 + Math.abs(p.vx) * 0.02), y - 4 + wave, x - f * (24 + Math.abs(p.vx) * 0.03), y + 3 - wave);
+    ctx.moveTo(x - f * 6, y + 4);
+    ctx.quadraticCurveTo(x - f * (14 + speed * 8), y - 3 + wave, x - f * (22 + speed * 12), y + 3 - wave);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,120,90,.35)'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x - f * 6, y + 2);
+    ctx.quadraticCurveTo(x - f * (13 + speed * 8), y - 5 + wave, x - f * (20 + speed * 12), y + 1 - wave);
     ctx.stroke();
     ctx.lineCap = 'butt';
-    const g = ctx.createLinearGradient(x, y - 16, x, y + 13);
-    g.addColorStop(0, '#ff7a56'); g.addColorStop(0.45, '#e63222'); g.addColorStop(1, '#9a1a10');
+
+    // feet
+    const step = run ? Math.sin(cycle) * 3.2 : 0;
+    ctx.fillStyle = '#7a140c';
+    ctx.beginPath(); ctx.ellipse(x - 6 + step, y + 13, 4.2, 2.6, -0.15, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + 6 - step, y + 13, 4.2, 2.6, 0.15, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,210,170,.35)';
+    ctx.beginPath(); ctx.ellipse(x - 6 + step, y + 12.4, 2.4, 1.1, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + 6 - step, y + 12.4, 2.4, 1.1, 0, 0, TAU); ctx.fill();
+
+    // hood / cowl behind the head
+    const hood = ctx.createLinearGradient(x, y - 22, x, y + 4);
+    hood.addColorStop(0, '#8e1a10'); hood.addColorStop(1, '#4a0a06');
+    ctx.fillStyle = hood;
+    ctx.beginPath();
+    ctx.moveTo(x - 12, y - 1);
+    ctx.quadraticCurveTo(x - 15, y - 16, x - 2, y - 20);
+    ctx.quadraticCurveTo(x + 14, y - 18, x + 12, y - 2);
+    ctx.quadraticCurveTo(x + 6, y - 8, x, y - 9);
+    ctx.quadraticCurveTo(x - 7, y - 8, x - 12, y - 1);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,4,2,.6)'; ctx.lineWidth = 1; ctx.stroke();
+
+    // body
+    const g = ctx.createLinearGradient(x, y - 18, x, y + 13);
+    g.addColorStop(0, '#ff8a63'); g.addColorStop(0.4, '#e63222'); g.addColorStop(0.8, '#b51f14'); g.addColorStop(1, '#7a100a');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.moveTo(x, y - 16);
-    ctx.bezierCurveTo(x + 10, y - 13, x + 13, y - 2, x + 11, y + 8);
+    ctx.moveTo(x, y - 17);
+    ctx.bezierCurveTo(x + 10, y - 14, x + 14, y - 2, x + 11, y + 8);
     ctx.bezierCurveTo(x + 9, y + 15, x - 9, y + 15, x - 11, y + 8);
-    ctx.bezierCurveTo(x - 13, y - 2, x - 10, y - 13, x, y - 16);
+    ctx.bezierCurveTo(x - 14, y - 2, x - 10, y - 14, x, y - 17);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(60,8,4,.75)'; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.fillStyle = 'rgba(255,220,200,.55)';
-    ctx.beginPath(); ctx.ellipse(x - 4, y - 8, 3.4, 5, -0.5, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.3)';
-    ctx.beginPath(); ctx.arc(x + 3, y - 10, 1.6, 0, TAU); ctx.fill();
-    const ex = x + f * 2.5, ey = y - 3;
-    if (p.blink > 0) {
-      ctx.strokeStyle = '#2a0a06'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(ex - 5, ey); ctx.lineTo(ex - 1, ey); ctx.moveTo(ex + 2, ey); ctx.lineTo(ex + 6, ey); ctx.stroke();
-    } else {
-      ctx.fillStyle = '#fff6e8';
-      ctx.beginPath(); ctx.ellipse(ex - 3.6, ey, 3.2, 4, 0, 0, TAU); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(ex + 3.6, ey, 3.2, 4, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#1b0a06';
-      ctx.beginPath(); ctx.arc(ex - 3.6 + f * 1.1, ey + 0.6, 1.7, 0, TAU); ctx.fill();
-      ctx.beginPath(); ctx.arc(ex + 3.6 + f * 1.1, ey + 0.6, 1.7, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(50,4,2,.75)'; ctx.lineWidth = 1.4; ctx.stroke();
+
+    // collar and gold clasp
+    ctx.strokeStyle = 'rgba(240,198,78,.75)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(x, y - 9, 6.5, 0.15, Math.PI - 0.15); ctx.stroke();
+    ctx.fillStyle = '#f0c64e';
+    ctx.beginPath(); ctx.arc(x + f * 0.5, y - 8, 1.5, 0, TAU); ctx.fill();
+
+    // a last bead of ink at the base
+    ctx.fillStyle = 'rgba(120,12,8,.7)';
+    ctx.beginPath(); ctx.ellipse(x + f * 3, y + 15.5, 3.2, 1.6, 0, 0, TAU); ctx.fill();
+
+    this.rubricFace(ctx, p, x, y, f, rising, falling, skid);
+
+    const swing = p.nibT > 0 ? Math.sin((1 - p.nibT / 0.16) * Math.PI) : 0;
+    this.rubricNib(ctx, x + f * 8, y + 1, f, swing, p.nibT > 0);
+  }
+
+  rubricFace(ctx, p, x, y, f, rising, falling, skid) {
+    const ex = x + f * 2.2, ey = y - 3;
+    const blink = p.blink > 0;
+    ctx.lineCap = 'round';
+    if (!blink) {
+      const lift = rising ? -2.2 : falling ? -1.4 : skid ? 0.6 : 0;
+      ctx.strokeStyle = '#3a0804'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(ex - 6.5, ey - 5.4 + lift); ctx.lineTo(ex - 1.6, ey - 4.4 + lift); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ex + 1.6, ey - 4.4 + lift); ctx.lineTo(ex + 6.5, ey - 5.4 + lift); ctx.stroke();
     }
+    if (blink) {
+      ctx.strokeStyle = '#2a0604'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(ex - 6, ey); ctx.lineTo(ex - 1.5, ey); ctx.moveTo(ex + 1.5, ey); ctx.lineTo(ex + 6, ey); ctx.stroke();
+    } else {
+      const wide = falling ? 1.15 : 1;
+      ctx.fillStyle = '#fff6e8';
+      ctx.beginPath(); ctx.ellipse(ex - 3.6, ey, 3.1 * wide, 4.1 * wide, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(ex + 3.6, ey, 3.1 * wide, 4.1 * wide, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#1b0a06';
+      const pupilY = falling ? 1.2 : 0.4;
+      ctx.beginPath(); ctx.arc(ex - 3.6 + f * 1.1, ey + pupilY, 1.75, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex + 3.6 + f * 1.1, ey + pupilY, 1.75, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
+      ctx.beginPath(); ctx.arc(ex - 4.2 + f * 1.1, ey - 1.1 + pupilY, 0.7, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex + 3.0 + f * 1.1, ey - 1.1 + pupilY, 0.7, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,150,120,.35)';
+    ctx.beginPath(); ctx.ellipse(ex - 7, ey + 4.2, 2.6, 1.4, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(ex + 7, ey + 4.2, 2.6, 1.4, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#3a0804'; ctx.lineWidth = 1.4;
+    if (rising) { ctx.beginPath(); ctx.arc(ex, ey + 5.5, 1.9, 0, TAU); ctx.stroke(); }
+    else if (falling) { ctx.beginPath(); ctx.ellipse(ex, ey + 6, 2.4, 3, 0, 0, TAU); ctx.stroke(); }
+    else if (skid) { ctx.beginPath(); ctx.moveTo(ex - 2.8, ey + 6); ctx.lineTo(ex + 2.8, ey + 5.4); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.arc(ex, ey + 5.2, 3.2, 0.2, Math.PI - 0.2); ctx.stroke(); }
+  }
+
+  rubricNib(ctx, x, y, f, swing, active) {
     ctx.save();
-    ctx.translate(x + f * 11, y + 2); ctx.scale(f, 1);
-    ctx.fillStyle = '#f4e8c4';
-    ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(8, 0); ctx.lineTo(0, 5); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#5e4430'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.strokeStyle = '#8a6a3c'; ctx.beginPath(); ctx.moveTo(1, 0); ctx.lineTo(6, 0); ctx.stroke();
+    ctx.translate(x, y);
+    ctx.scale(f, 1);
+    ctx.rotate(-0.62 - swing * 0.75);
+    // hand and arm
+    ctx.strokeStyle = '#b51f14'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-8, 2); ctx.quadraticCurveTo(-3, 0, 1, 0); ctx.stroke();
+    ctx.fillStyle = '#d62a1c';
+    ctx.beginPath(); ctx.arc(1, 0, 2.4, 0, TAU); ctx.fill();
+    // quill vane
+    ctx.fillStyle = active ? '#fff2b0' : '#f4e8c4';
+    ctx.beginPath();
+    ctx.moveTo(3, -5.5);
+    ctx.quadraticCurveTo(13, -12, 21, -2);
+    ctx.quadraticCurveTo(13, 4.5, 3, 2.5);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#5e4430'; ctx.lineWidth = 1.1; ctx.stroke();
+    // central shaft and gold band
+    ctx.strokeStyle = '#8a6a3c'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(3, -1); ctx.lineTo(23, 0); ctx.stroke();
+    ctx.strokeStyle = '#d9a82b'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(13, -5.5); ctx.lineTo(13, 3.6); ctx.stroke();
+    // nib tip
+    ctx.fillStyle = '#3a2412';
+    ctx.beginPath(); ctx.moveTo(22, -1.5); ctx.lineTo(28, 0); ctx.lineTo(22, 1.5); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#f0c64e'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(22.5, 0); ctx.lineTo(26.5, 0); ctx.stroke();
+    // ink bead at the tip
+    ctx.fillStyle = active ? '#ff6a1e' : '#8a140c';
+    ctx.beginPath(); ctx.arc(28.5, 0.7, active ? 1.9 : 1.2, 0, TAU); ctx.fill();
+    if (active) {
+      ctx.fillStyle = 'rgba(255,106,30,.35)';
+      ctx.beginPath(); ctx.arc(28.5, 0.7, 5, 0, TAU); ctx.fill();
+    }
     ctx.restore();
-    ctx.fillStyle = 'rgba(90,10,6,.6)';
-    ctx.beginPath(); ctx.ellipse(x - 5, y + 14, 3, 1.8, 0, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(x + 5, y + 14, 3, 1.8, 0, 0, TAU); ctx.fill();
   }
 
   diveBody(ctx, art, p) {
     const ang = Math.atan2(p.vy, p.vx) + Math.PI / 2;
     ctx.save();
     ctx.translate(p.x, p.y); ctx.rotate(ang);
-    ctx.fillStyle = 'rgba(230,50,34,.25)';
-    ctx.beginPath(); ctx.ellipse(0, 10, 9, 22, 0, 0, TAU); ctx.fill();
-    const g = ctx.createLinearGradient(0, -20, 0, 18);
-    g.addColorStop(0, '#ffd0a0'); g.addColorStop(0.4, '#e63222'); g.addColorStop(1, '#5a0e08');
+    ctx.fillStyle = 'rgba(230,50,34,.22)';
+    ctx.beginPath(); ctx.ellipse(0, 12, 10, 24, 0, 0, TAU); ctx.fill();
+    const g = ctx.createLinearGradient(0, -22, 0, 18);
+    g.addColorStop(0, '#ffd0a0'); g.addColorStop(0.4, '#e63222'); g.addColorStop(1, '#4a0a06');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.moveTo(0, -20);
-    ctx.bezierCurveTo(9, -10, 10, 6, 0, 18);
-    ctx.bezierCurveTo(-10, 6, -9, -10, 0, -20);
+    ctx.moveTo(0, -22);
+    ctx.bezierCurveTo(10, -11, 11, 6, 0, 19);
+    ctx.bezierCurveTo(-11, 6, -10, -11, 0, -22);
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle = 'rgba(255,220,180,.6)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(0, 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -17); ctx.lineTo(0, 9); ctx.stroke();
     ctx.fillStyle = '#fff6e8';
-    ctx.beginPath(); ctx.arc(-3, -6, 2, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.arc(3, -6, 2, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(-3.2, -7, 2.1, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(3.2, -7, 2.1, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#1b0a06';
+    ctx.beginPath(); ctx.arc(-3.2, -6.4, 1.1, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(3.2, -6.4, 1.1, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#3a0804'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(-5, -11); ctx.lineTo(-1.5, -9.5); ctx.moveTo(5, -11); ctx.lineTo(1.5, -9.5); ctx.stroke();
+    ctx.fillStyle = '#f4e8c4';
+    ctx.beginPath(); ctx.moveTo(0, -25); ctx.lineTo(4, -19); ctx.lineTo(-4, -19); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d9a82b'; ctx.beginPath(); ctx.arc(0, -24, 1.4, 0, TAU); ctx.fill();
     ctx.restore();
-    for (let i = 0; i < 3; i++) {
-      const a = this.t * 3 + i * 2.1;
-      ctx.strokeStyle = 'rgba(255,230,200,.35)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * 16, p.y + Math.sin(a) * 16, 2 + i, 0, TAU); ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const a = this.t * 3 + i * 1.7;
+      ctx.strokeStyle = 'rgba(255,230,200,.3)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * (15 + i * 3), p.y + Math.sin(a) * (15 + i * 3), 1.6 + i * 0.6, 0, TAU); ctx.stroke();
     }
   }
 
@@ -3087,15 +3315,27 @@ class ActorPainter {
 
   nibFlash(ctx, p) {
     const d = p.nibDir;
-    let x = p.x, y = p.y, a = 0;
-    if (d === 'up') { y = p.y - 24; a = -Math.PI / 2; }
-    else if (d === 'down') { y = p.y + 24; a = Math.PI / 2; }
-    else { x = p.x + p.facing * 24; a = p.facing > 0 ? 0 : Math.PI; }
-    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-    ctx.fillStyle = 'rgba(255,246,214,.9)';
-    ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(14, 0); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(240,198,78,.8)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(2, 0, 10, -0.6, 0.6); ctx.stroke();
+    const prog = 1 - Math.min(1, p.nibT / 0.16);
+    const a = d === 'up' ? -Math.PI / 2 : d === 'down' ? Math.PI / 2 : (p.facing > 0 ? 0 : Math.PI);
+    const ox = p.x + (d === 'fwd' ? p.facing * 8 : 0);
+    const oy = p.y + (d === 'up' ? -10 : d === 'down' ? 10 : 0);
+    ctx.save();
+    ctx.translate(ox, oy); ctx.rotate(a);
+    const r = 21 + prog * 8;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,246,214,.85)'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(0, 0, r, -0.9 + prog * 0.35, 0.55 + prog * 0.35); ctx.stroke();
+    ctx.strokeStyle = 'rgba(240,198,78,.75)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, r + 3, -0.85 + prog * 0.35, 0.5 + prog * 0.35); ctx.stroke();
+    const ea = 0.55 + prog * 0.35;
+    const nx = Math.cos(ea) * r, ny = Math.sin(ea) * r;
+    ctx.save(); ctx.translate(nx, ny); ctx.rotate(ea);
+    ctx.fillStyle = '#fff2b0';
+    ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(13, 0); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#5e4430'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.beginPath(); ctx.arc(0, 0, 3 + prog * 2, 0, TAU); ctx.fill();
     ctx.restore();
   }
 
@@ -4019,6 +4259,7 @@ function roundRect(ctx, x, y, w, h, r) {
   else { ctx.beginPath(); ctx.rect(x, y, w, h); }
 }
 function glow(ctx, x, y, r, color, alpha = 1) {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(r)) { if (typeof console !== 'undefined') console.warn('glow skipped non-finite', x, y, r); return; }
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, rgba(color, alpha));
   g.addColorStop(0.45, rgba(color, alpha * 0.35));
@@ -4082,6 +4323,9 @@ class Renderer {
     this.terrain.t = this.t;
     this.objects.t = this.t;
     const ctx = this.ctx, art = this.art(world), settings = world.settings || {};
+    // Reset every frame so a single unbalanced draw call cannot leave the canvas translated/scaled.
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
     const shake = settings.screenShake === false ? 0 : (world.fx.shake || 0);
     const sx = shake ? (Math.random() - 0.5) * shake * 1.6 : 0;
     const sy = shake ? (Math.random() - 0.5) * shake * 1.6 : 0;
@@ -4109,6 +4353,8 @@ class Renderer {
   renderMenu(dt) {
     this.t += dt;
     const ctx = this.ctx, art = CHAPTER_ART[8];
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
     const g = ctx.createLinearGradient(0, 0, 0, VIEW_H);
     g.addColorStop(0, '#2a1b11'); g.addColorStop(0.5, '#1c120b'); g.addColorStop(1, '#0e0805');
     ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
@@ -4602,7 +4848,7 @@ class UI {
 
   intro({ chapter, spread, roman, note }) {
     this.el('intro-roman').textContent = roman;
-    this.el('intro-chapter-name').textContent = `Chapter ${roman} · ${chapter.name}`;
+    this.el('intro-chapter-name').textContent = chapter.tutorial ? 'Tutorial' : `Chapter ${roman} · ${chapter.name}`;
     this.el('intro-spread-title').textContent = spread.title;
     this.el('intro-spread-sub').textContent = spread.subtitle || '';
     this.el('intro-blurb').textContent = chapter.blurb || '';
@@ -4616,12 +4862,26 @@ class UI {
   }
 
   spreadComplete({ spread, seals, sealsMax, vial, vialMax, time, deaths }) {
+    const next = this.el('btn-next-spread');
+    if (next) { next.textContent = 'Next Spread'; next.dataset.action = 'next-spread'; }
     this.el('spread-complete-title').textContent = spread.title;
     this.el('spread-complete-sub').textContent = `${spread.id} · restored`;
     this.el('stat-seals').textContent = `${seals} / ${sealsMax}`;
     this.el('stat-vial').textContent = vialMax ? (vial ? 'found' : 'missed') : '—';
     this.el('stat-time').textContent = fmtTime(time);
     this.el('stat-deaths').textContent = String(deaths);
+    this.show('spread');
+  }
+
+  lessonComplete({ time, deaths, seals, sealsMax, vial }) {
+    this.el('spread-complete-title').textContent = 'The Lesson Ends';
+    this.el('spread-complete-sub').textContent = 'Tutorial · every mark learned';
+    this.el('stat-seals').textContent = `${seals} / ${sealsMax}`;
+    this.el('stat-vial').textContent = vial ? 'found' : 'missed';
+    this.el('stat-time').textContent = fmtTime(time);
+    this.el('stat-deaths').textContent = String(deaths);
+    const next = this.el('btn-next-spread');
+    if (next) { next.textContent = 'Enter the Folio'; next.dataset.action = 'tutorial-done'; }
     this.show('spread');
   }
 
@@ -4666,7 +4926,7 @@ class UI {
   }
 
   setHud(world, chapter, spread, elapsed, spreadIndex, spreadTotal) {
-    this.el('hud-chapter').textContent = `Chapter ${ROMAN[CHAPTERS.indexOf(chapter)] || ''} · ${chapter.name}`;
+    this.el('hud-chapter').textContent = chapter.tutorial ? 'Tutorial' : `Chapter ${ROMAN[CHAPTERS.indexOf(chapter)] || ''} · ${chapter.name}`;
     this.el('hud-spread').textContent = `${spread.id} · ${spread.title}  (${spreadIndex + 1}/${spreadTotal})`;
     const sealsMax = spreadSealCount(spread), vialsMax = spreadVialCount(spread);
     this.el('hud-seals').textContent = `${world.sealsTaken}/${sealsMax}`;
@@ -4685,12 +4945,14 @@ class UI {
     } else bossBox.classList.add('hidden');
   }
 
-  note(note, peek) {
+  note(note, open) {
     const box = this.el('note-box');
     if (!note) { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
     this.el('note-who').textContent = note.who || 'Sir Cochlea';
-    this.el('note-text').textContent = peek ? note.text : 'Hold G to read Sir Cochlea’s note.';
+    this.el('note-text').textContent = open ? note.text : 'Tap G to read this note.';
+    const key = box.querySelector('.note-key');
+    if (key) key.innerHTML = open ? 'tap <kbd>G</kbd> to close' : 'tap <kbd>G</kbd> to read';
   }
 
   hint(text) {
@@ -5002,7 +5264,10 @@ function parseLevel(def) {
     else if (ch === 'V') out.vials.push({ x, y });
     else if (ch === 'b') out.bouncers.push({ x, y });
     else if (ch === 'L') out.bells.push({ x, y });
-    else if (ch === 'n') out.notes.push({ x, y, text: def.note?.text ?? '', who: def.note?.who ?? 'Sir Cochlea' });
+    else if (ch === 'n') {
+      const nn = def.notes?.[out.notes.length] || def.note || {};
+      out.notes.push({ x, y, text: nn.text ?? '', who: nn.who ?? 'Sir Cochlea' });
+    }
     else if (ch !== '.' && ch !== '~' && CHAR_TILE[ch] === undefined) errors.push(`unknown char '${ch}' at ${x},${y}`);
   }
   if (!out.start) errors.push('no player start (P)');
@@ -5341,7 +5606,7 @@ class World {
       }
       if (e instanceof Moth && !e.dim && dir === 'down') { p.die(); return; }
       if (dir === 'down') { this.killEnemy(e); p.pogo(); this.emit('pogo'); return; }
-      if (e instanceof Spider || e instanceof Mite) { this.killEnemy(e); p.nibHit = true; this.emit('snip'); return; }
+      if (e instanceof Spider || e instanceof Mite || e instanceof Hare || e instanceof Charger || e instanceof Beetle || (e instanceof Moth && !e.dim)) { this.killEnemy(e); p.nibHit = true; this.emit('snip'); return; }
       e.hurtT = 0.9; p.nibHit = true; this.emit('clang');
       this.fx.burst(r.x + r.w / 2, r.y + r.h / 2, 6, { color: '#d9a82b', speed: 90, size: 2 });
       return;

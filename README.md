@@ -2,9 +2,9 @@
 
 A kinetic ink-and-paper platformer set inside a living medieval illuminated manuscript. You are **Rubric**, a vermilion ink sprite, racing through seven chapters and a playable epilogue to rebind the *Codex Mundi* before the Pumice Wraith erases it.
 
-This repository is the **Stage 3** deliverable of the AI Relay Race: a complete, playable game built on the Stage 2 foundation, with the original Gemini design document preserved unchanged.
+This repository is the **Stage 3.1** deliverable of the AI Relay Race: a complete, playable game built on the Stage 2 foundation, with the original Gemini design document preserved unchanged.
 
-![RUBRIC title screen](screenshots/shot-01-title.png)
+![RUBRIC title screen](screenshots/shot-17-title-tutorial.png)
 
 ## Play
 
@@ -24,6 +24,17 @@ npm run build
 
 `dist/rubric.html` contains the game, CSS, and all eight chapters in one file. It does not fetch scripts, fonts, or audio.
 
+## Playtest fixes in this pass
+
+This pass focused on the issues found while playing the finished build.
+
+- **Jump teleport — fixed at the root.** In the single-file build, the bundler exported only the first name of `export const HW = 9, HH = 13;`. `HH` was therefore `undefined` inside `World`, so `player.y` became `NaN`; the renderer then threw while drawing a radial light, and the sprite appeared in the top-right corner before respawn. `HH` is now exported separately, the bundler exports every top-level name, `glow()` skips non-finite lights, and the renderer resets its transform every frame. Verified in source and in `dist/rubric.html`.
+- **Rubric is easier to read.** The player sprite now has a hood, collar, expressive eyes, feet, a trailing ribbon, squash/stretch, a run bob, a skid pose, an air pose, blinking, and a facing direction. The held Split-Nib is drawn as a quill pen, and the nib slash has a visible arc.
+- **Notes are readable and controllable.** Every note has its own text; `G` now toggles the note open and closed instead of requiring a hold. The duplicate hint behind the note box was removed.
+- **Split-Nib is explained and useful.** The tutorial teaches it; forward/up strikes ring bells and cut threads, and it now kills Hares, Chargers, Beetles, and Moths. Down-strikes pogo off shells.
+- **A real tutorial page.** “The First Lesson” teaches move, jump, fold, pin, blot, dive/burst, nib/bell, pogo, notes, checkpoints, and the page-corner exit. It ends with a lesson-complete card.
+- **4-5 exit moved to the floor** so the Leviathan arena is reliably completable after the boss; the bot and browser both finish it.
+
 ## Controls
 
 | Action | Keys |
@@ -32,10 +43,10 @@ npm run build
 | Jump (hold for height) | `Space`, `W`, or `↑` |
 | Dive / swim / burst | `Shift` |
 | Split-Nib Strike / Pogo | `X` |
-| Blot-Drop | `C` |
+| Blot-Drop | `V` or `I` |
 | Fold / unfold the page | `F` |
 | Wax Pin | `Q` |
-| Read a note (hold) | `G` |
+| Read / close a note (tap) | `G` |
 | Pause | `Esc` |
 | Mute | `M` |
 
@@ -44,6 +55,7 @@ Menus are keyboard-navigable. Settings persist.
 ## The game
 
 - **8 chapters, 37 handcrafted spreads** — 5 per chapter plus a 2-spread epilogue.
+- **A playable Tutorial page** — “The First Lesson”, reachable from the title screen, teaching every verb with Sir Cochlea.
 - **4 bosses** — the Chimera of Misprints, the Leviathan of the Uncharted Edge, the Pumice Wraith, and the Cinder-Moth Swarm.
 - **3 set-piece escapes** — the rising ink of 1-5, the pigment surge of 3-5, and the Great Astrolabe gauntlet of 5-5.
 - **52 Gold-Leaf Seals, 24 Pigment Vials**, notes, and ribbon checkpoints.
@@ -84,17 +96,17 @@ Menus are keyboard-navigable. Settings persist.
 ## Verify
 
 ```bash
-npm test          # 59 tests: levels, mechanics, movement, save, 37 bot runs
-npm run validate  # 37/37 spreads structurally valid
+npm test          # 62 tests: levels, mechanics, movement, save, build, 38 bot runs
+npm run validate  # 37/37 campaign spreads structurally valid
 npm run ascii 3-5 # print any spread as ASCII
 ```
 
 At handoff:
 
-- `npm test` → **59 pass, 0 fail** (three consecutive runs).
+- `npm test` → **62 pass, 0 fail** (three consecutive runs).
 - `npm run validate` → **37/37 spreads valid**.
-- Browser: Chrome at 1920×1080, full 37-spread playthrough reached FINIS, Continue persisted across reload, audio started after a trusted click, **61 FPS** on 1-1 and 7-5, no JavaScript exceptions.
-- Build: `dist/rubric.html` boots and starts 1-1.
+- Browser: Chrome at 1920×1080, full 37-spread playthrough reached FINIS, Continue persisted across reload, audio started after a trusted click, **~30 FPS** in headless software-rendered Chrome (29.3 FPS for the Stage 3 build under the same conditions), no JavaScript exceptions. The Tutorial and the built `dist/rubric.html` were also played and smoke-tested.
+- Build: `dist/rubric.html` boots, starts 1-1, opens the Tutorial, and jumps from a platform without the old NaN/teleport bug.
 
 The completability test runs a greedy bot with invincibility, so it proves a route exists rather than combat skill. See `docs/TESTING.md` for the full matrix and the manual checklist.
 
@@ -102,13 +114,15 @@ The completability test runs a greedy bot with invincibility, so it proves a rou
 
 | | |
 |---|---|
-| ![Title](screenshots/shot-01-title.png) | ![Intro](screenshots/shot-02-intro.png) |
+| ![Title](screenshots/shot-17-title-tutorial.png) | ![Intro](screenshots/shot-02-intro.png) |
 | ![Chapter I](screenshots/shot-03-chapter1.png) | ![Fold](screenshots/shot-04-fold.png) |
 | ![Pause](screenshots/shot-05-pause.png) | ![Folio](screenshots/shot-06-folio.png) |
 | ![Settings](screenshots/shot-07-settings.png) | ![Controls](screenshots/shot-08-controls.png) |
 | ![Chimera](screenshots/shot-09-chimera.png) | ![Leviathan](screenshots/shot-10-leviathan.png) |
 | ![Wraith](screenshots/shot-11-wraith.png) | ![Swarm](screenshots/shot-12-swarm.png) |
 | ![Epilogue](screenshots/shot-13-epilogue.png) | ![FINIS](screenshots/shot-14-finis.png) |
+| ![Tutorial start](screenshots/shot-19-tutorial-start.png) | ![Tutorial fold](screenshots/shot-21-tutorial-fold.png) |
+| ![Rubric with quill](screenshots/shot-23-rubric-quill.png) | ![Rubric nib slash](screenshots/shot-25-rubric-nib.png) |
 
 More chapter and set-piece shots are in `screenshots/` (`ch*-*.png`, `boss-*.png`), including the built single-file title (`shot-15-dist-title.png`) and the singeing crease in 7-4 (`shot-16-singe.png`).
 
@@ -122,7 +136,7 @@ src/
   game/              chapter registry, save
   world/             world runtime, fold, ink, level parsing, particles
   entities/          player, enemies, bosses, projectiles
-  levels/            Spread builder + seven chapters + epilogue
+  levels/            Spread builder + tutorial + seven chapters + epilogue
   render/            background, terrain, objects, actors, palette, renderer
   audio/             procedural Web Audio engine
   ui/                DOM panels and HUD
@@ -157,7 +171,7 @@ The game is complete, but not every GDD feature shipped. The largest gaps:
 - 2.5D fold is a skewed flap, not a curved mesh; volvelles are orbiting rectangles.
 - No human difficulty tuning, touch controls, gamepad, localization, or Firefox/Safari verification.
 
-See `docs/KNOWN_BUGS.md` for the full, honest list. The next developer should prioritize human playtesting and more spreads.
+The Tutorial is a standalone practice page; it does not write campaign progress. See `docs/KNOWN_BUGS.md` for the full, honest list. The next developer should prioritize human playtesting, pogo feel, and more spreads.
 
 ## The relay
 
