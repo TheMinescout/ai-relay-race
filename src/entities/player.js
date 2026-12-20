@@ -18,7 +18,7 @@ export class Player {
     this.nibT = 0; this.nibCd = 0; this.nibDir = null; this.nibHit = false;
     this.slam = false; this.deadT = 0; this.time = 0; this.sx = 1; this.sy = 1;
     this.dvx = 0; this.dvy = 0; this.lastDir = { x: 1, y: 0 }; this.diving = false; this.inInk = false; this.dropT = 0;
-    this.lastImpact = 0; this.skidT = 0; this.trailT = 0;
+    this.lastImpact = 0; this.skidT = 0; this.trailT = 0; this.idleT = 0; this.blink = 0;
   }
   get box() { return { x: this.x - HW, y: this.y - HH, w: HW * 2, h: HH * 2 }; }
 
@@ -117,6 +117,8 @@ export class Player {
     }
     if (this.vx !== 0 && this.grounded === false && this.burstTimer > 0 || Math.abs(this.vx) > P.RUN * 1.2) this.trail(dt);
     if (this.grounded && Math.abs(this.vx) > 40) this.trail(dt, 0.5);
+    if (this.grounded && Math.abs(this.vx) < 8) this.idleT += dt; else this.idleT = 0;
+    this.blink -= dt; if (this.blink < -3) this.blink = 0.16;
   }
 
   groundJump(input) {
@@ -157,6 +159,11 @@ export class Player {
       default: return { x: this.facing > 0 ? this.x + HW - 2 : this.x - HW - R + 2, y: this.y - 12, w: R, h: 24 };
     }
   }
+  bounce() {
+    this.vy = -P.BOUNCE_V; this.grounded = false; this.coyote = 0; this.jumping = true;
+    this.slam = false; this.burstTimer = 0; this.sx = 0.72; this.sy = 1.38;
+    this.world.fx.burst(this.x, this.y + HH, 10, { color: '#8f3f7a', speed: 150, grav: 200, angle: -Math.PI / 2, spread: 1.8 });
+  }
   pogo() {
     this.vy = -P.POGO_V; this.grounded = false; this.coyote = 0; this.jumping = false; this.slam = false;
     this.burstTimer = 0; this.wallLock = 0; this.nibHit = true; this.sx = 0.8; this.sy = 1.25; this.nibT = 0;
@@ -171,7 +178,7 @@ export class Player {
   }
   splat(x, y) {
     if (this.pips <= 0) return;
-    this.pips--; this.slam = false;
+    this.pips--; this.groundTime = 0; this.slam = false;
     this.world.ink.fillCircle('dyn', x, y, P.BLOT_R);
     this.world.fx.burst(x, y, 22, { color: '#1b1410', speed: 200, grav: 600, angle: -Math.PI / 2, spread: 2.6, size: 3.5 });
     this.world.fx.addShake(2);
