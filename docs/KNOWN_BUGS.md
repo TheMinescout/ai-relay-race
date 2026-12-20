@@ -1,6 +1,6 @@
 # Known Bugs and Limitations
 
-Status at handoff: **no known crash, hard softlock, or progression blocker in Chrome.** `npm test` passes 59/59 three times in a row; `npm run validate` reports 37/37 spreads valid; the browser build boots, starts, plays, pauses, resumes, saves, continues, and reaches FINIS.
+Status at handoff: **no known crash, hard softlock, or progression blocker in Chrome.** `npm test` passes 62/62 three times in a row; `npm run validate` reports 37/37 spreads valid; the browser build boots, starts, plays, pauses, resumes, saves, continues, and reaches FINIS.
 
 The list below is deliberately conservative. It includes design compromises, unverified areas, and things that will look unfinished to a careful player.
 
@@ -14,6 +14,13 @@ The list below is deliberately conservative. It includes design compromises, unv
 6. **Boss art is stylized and sometimes cute.** The Chimera's three heads have simple faces, the Wraith is a white shroud with a knife, and the Swarm is a cluster of moths. They read clearly but are not final-key-art quality.
 7. **Some set pieces are compact.** The Great Astrolabe is an orbiting-plank gauntlet, not a full rhythmic 4/4 puzzle; the Chapter I climb is one spread, not four screens.
 8. **No human playtest has been recorded.** The bot route is a floor, not a ceiling.
+
+## Tutorial
+
+1. **The tutorial is standalone.** It does not write campaign progress and is always available from the title. It is intentionally short: one page, six notes, one exit.
+2. **The fold bridge can be bypassed.** A skilled player can jump the tutorial chasm without folding. The note and the bridge still teach the intended verb; a hard gate would be frustrating on a practice page.
+3. **The pogo station is forgiving, not mandatory.** The snail is there to practise down-nib timing; the wall and bridge also let the player continue. Pogo timing is the least reliable verb in human hands and is the first thing to tune next.
+4. **No tutorial completion record.** The lesson-complete card appears, but it is not stored in the save file.
 
 ## Visual and UI
 
@@ -31,10 +38,17 @@ The list below is deliberately conservative. It includes design compromises, unv
 3. **Procedural music can become repetitive.** Each chapter has one theme with a small chord set. There are no long-form variations.
 4. **No audio in headless screenshots.** The screenshots show the game, not its sound.
 
+## Fixed in this pass
+
+- **Jump teleport (built file).** The single-file bundler did not export the second name in `export const HW = 9, HH = 13;`. `World` received `HH = undefined`, set `player.y = NaN`, and the renderer threw in `glow()`, leaving the sprite at the top-right corner. Fixed by exporting `HH` separately, exporting every top-level name in the bundler, guarding `glow()`, and resetting the canvas transform each frame. Verified in source and `dist/rubric.html`.
+- **Notes used the wrong text.** Per-note text now comes from `def.notes[]`; the hint behind the note box was removed.
+- **Facing and readability.** Rubric now faces the direction of travel, holds a quill, and has clearer run/idle/air/skid poses.
+- **4-5 exit.** Moved to the arena floor so the Leviathan spread is reliably completable.
+
 ## Technical
 
-1. **The custom bundler supports only the import/export forms used by this repo.** It handles named imports, `as`, default imports, and `export const/let/var/class/function` plus `export {}`. It does not handle dynamic `import()`, `import.meta`, JSON imports, or re-exports. Adding those forms requires extending `tools/bundle.js`.
-2. **No source maps or minification.** `dist/rubric.html` is readable but larger than a production bundle would be (≈278 kB).
+1. **The custom bundler supports only the import/export forms used by this repo.** It handles named imports, `as`, default imports, multiple names in one `export const/let/var`, `export class/function`, and `export {}`. It does not handle dynamic `import()`, `import.meta`, JSON imports, or re-exports. Adding those forms requires extending `tools/bundle.js`. The multi-name export path is covered by `tests/build.test.js`.
+2. **No source maps or minification.** `dist/rubric.html` is readable but larger than a production bundle would be (≈290 kB).
 3. **`Math.random()` is used for enemy and boss behavior.** Tests pass repeatedly, but a bot run could in principle flake on an unlucky pattern. Re-run `npm test` before treating a single failure as a regression.
 4. **Save migration is minimal.** Unknown or missing fields fall back to defaults; corrupt JSON resets to a fresh save. There is no versioned migration chain beyond the storage key.
 5. **`localStorage` can be unavailable** (private mode, restrictive settings). The save module falls back to an in-memory store for the session; progress will not persist in that case.
@@ -63,7 +77,7 @@ These were explicitly verified:
 - Continue persists across a reload.
 - AudioContext reaches `running` and starts chapter music after a trusted click.
 - The built single file boots and plays with no JavaScript exceptions.
-- 61 FPS measured in headless Chrome at 1920×1080 on 1-1 and 7-5.
+- ~30 FPS measured in headless software-rendered Chrome at 1920×1080 on 1-1 and 7-5; the Stage 3 build measured 29.3 FPS under the same conditions. This is a slow test environment, not a regression. No GPU-backed profile was taken.
 - Pause/resume does not leak held keys.
 - Pit death, checkpoints, and respawns work.
 - Settings persist and apply.

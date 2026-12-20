@@ -6,6 +6,7 @@ import { Renderer } from './render/renderer.js';
 import { AudioEngine } from './audio/audio.js';
 import { UI, fmtTime } from './ui/ui.js';
 import { CHAPTERS, ROMAN } from './game/chapters.js';
+import { TUTORIAL_CHAPTER } from './levels/tutorial.js';
 import {
   loadSave, writeSave, clearSave, recordSpread, firstPlayableSpread,
   totalCollected, spreadSealCount, spreadVialCount,
@@ -24,7 +25,7 @@ class Game {
     this.state = 'title'; this.world = null; this.chapter = CHAPTERS[0]; this.spread = CHAPTERS[0].spreads[0];
     this.ci = 0; this.si = 0; this.elapsed = 0; this.deaths = 0; this.acc = 0;
     this.last = performance.now(); this.newGameArmed = 0; this.returnScreen = 'title';
-    this.audioReady = false; this.controlsT = 0;
+    this.audioReady = false; this.controlsT = 0; this.noteOpen = false; this.noteRef = null; this.tutorial = false;
     this.ui.applyComfort(this.save.settings);
     this.ui.setSettings(this.save.settings);
     this.ui.titleProgress(this.save);
@@ -71,6 +72,7 @@ class Game {
   }
 
   showIntro(ci, si) {
+    this.tutorial = false;
     this.ci = ci; this.si = si;
     this.chapter = CHAPTERS[ci]; this.spread = this.chapter.spreads[si];
     this.state = 'intro';
@@ -79,6 +81,19 @@ class Game {
     this.ui.hud(false);
     this.ui.pageTurn();
     this.audio.startMusic(this.chapter.number);
+    this.audio.duck(false);
+    this.audio.sfx('page');
+  }
+
+  showTutorialIntro() {
+    this.tutorial = true;
+    this.chapter = TUTORIAL_CHAPTER; this.spread = TUTORIAL_CHAPTER.spreads[0];
+    this.ci = 0; this.si = 0; this.state = 'intro';
+    this.ui.hideToast();
+    this.ui.intro({ chapter: this.chapter, spread: this.spread, roman: '', note: this.spread.note });
+    this.ui.hud(false);
+    this.ui.pageTurn();
+    this.audio.startMusic(1);
     this.audio.duck(false);
     this.audio.sfx('page');
   }
@@ -94,11 +109,13 @@ class Game {
     document.getElementById('hud-controls').classList.remove('hidden');
     this.ui.hint('');
     this.ui.note(null);
+    this.noteOpen = false; this.noteRef = null;
     this.ui.pageTurn();
   }
 
   finishSpread() {
     if (this.state !== 'play') return;
+    if (this.tutorial) { this.finishTutorial(); return; }
     const seals = this.world.sealsTaken, sealsMax = spreadSealCount(this.spread);
     const vial = this.world.vialTaken, vialMax = spreadVialCount(this.spread);
     recordSpread(this.save, this.chapter, this.spread, { seals, vial, time: this.elapsed, deaths: this.world.deaths });
@@ -106,6 +123,15 @@ class Game {
     writeSave(this.save);
     this.state = 'spread';
     this.ui.spreadComplete({ spread: this.spread, seals, sealsMax, vial, vialMax, time: this.elapsed, deaths: this.world.deaths });
+    this.ui.hud(false);
+    this.audio.sfx('exit');
+    this.audio.duck(true);
+    this.ui.pageTurn();
+  }
+
+  finishTutorial() {
+    this.state = 'spread';
+    this.ui.lessonComplete({ time: this.elapsed, deaths: this.world.deaths, seals: this.world.sealsTaken, sealsMax: spreadSealCount(this.spread), vial: this.world.vialTaken });
     this.ui.hud(false);
     this.audio.sfx('exit');
     this.audio.duck(true);
@@ -199,6 +225,7 @@ class Game {
   }
 
   openTitle() {
+    this.tutorial = false;
     this.state = 'title';
     this.ui.titleProgress(this.save);
     this.ui.show('title');
@@ -253,6 +280,8 @@ class Game {
         this.showIntro(0, 0);
         break;
       }
+      case 'tutorial': this.showTutorialIntro(); break;
+      case 'tutorial-done': this.tutorial = false; this.transition(() => this.showIntro(0, 0)); break;
       case 'chapters': this.openChapters(); break;
       case 'settings': this.openPanel('settings'); break;
       case 'controls': this.openPanel('controls'); break;
@@ -353,6 +382,7 @@ class Game {
       if (this.state !== 'play') { this.acc = 0; return; }
       if (this.input.pressed('pause')) { this.acc = 0; this.pause(); return; }
       if (this.input.pressed('restart')) this.world.respawn();
+      if (this.input.pressed('peek') && this.world.activeNote) this.noteOpen = !this.noteOpen;
       this.world.update(STEP, this.input);
       this.elapsed += STEP;
       this.acc -= STEP;
@@ -365,10 +395,12 @@ class Game {
   updateHints() {
     const w = this.world, p = w.player;
     if (w.activeNote) {
-      if (this.input.down('peek')) { this.ui.note(w.activeNote, true); this.ui.hint(''); }
-      else { this.ui.note(null); this.ui.hint('Sir Cochlea left a note here — hold <kbd>G</kbd> to read it.'); }
+      if (this.noteRef !== w.activeNote) { this.noteRef = w.activeNote; this.noteOpen = false; }
+      if (this.noteOpen) { this.ui.note(w.activeNote, true); this.ui.hint(''); }
+      else { this.ui.note(w.activeNote, false); this.ui.hint(''); }
       return;
     }
+    this.noteRef = null; this.noteOpen = false;
     this.ui.note(null);
     if (!this.save.settings.hints) { this.ui.hint(''); return; }
     this.controlsT += STEP;
@@ -384,6 +416,7 @@ class Game {
   }
 
   spreadHint() {
+    if (this.tutorial) return 'Tutorial · tap <kbd>G</kbd> to read notes · <kbd>F</kbd> fold · <kbd>Q</kbd> pin · <kbd>Shift</kbd> dive · <kbd>X</kbd> nib · <kbd>V</kbd> blot';
     switch (this.chapter.number) {
       case 1: return 'Move <kbd>←</kbd><kbd>→</kbd> · <kbd>Space</kbd> jump (hold for height) · <kbd>X</kbd> nib · <kbd>F</kbd> fold';
       case 2: return 'Hold <kbd>Shift</kbd> in wet ink to dive; release to burst. Pogo shells with a downward <kbd>X</kbd>.';

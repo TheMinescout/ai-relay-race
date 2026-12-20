@@ -35,6 +35,9 @@ export class Renderer {
     this.terrain.t = this.t;
     this.objects.t = this.t;
     const ctx = this.ctx, art = this.art(world), settings = world.settings || {};
+    // Reset every frame so a single unbalanced draw call cannot leave the canvas translated/scaled.
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
     const shake = settings.screenShake === false ? 0 : (world.fx.shake || 0);
     const sx = shake ? (Math.random() - 0.5) * shake * 1.6 : 0;
     const sy = shake ? (Math.random() - 0.5) * shake * 1.6 : 0;
@@ -62,6 +65,8 @@ export class Renderer {
   renderMenu(dt) {
     this.t += dt;
     const ctx = this.ctx, art = CHAPTER_ART[8];
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
     const g = ctx.createLinearGradient(0, 0, 0, VIEW_H);
     g.addColorStop(0, '#2a1b11'); g.addColorStop(0.5, '#1c120b'); g.addColorStop(1, '#0e0805');
     ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, VIEW_H);

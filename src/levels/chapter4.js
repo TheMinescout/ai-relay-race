@@ -68,7 +68,7 @@ function leviathan() {
   const s = new Spread();
   s.floor(16);
   s.plat(3, 12, 5); s.plat(14, 10, 5); s.plat(25, 12, 5); s.plat(12, 5, 8); s.plat(24, 3, 6);
-  s.start(15, 15); s.exit(27, 2); s.note(4, 15); s.check(15, 9);
+  s.start(15, 15); s.exit(30, 15); s.note(4, 15); s.check(15, 9);
   s.seal(5, 10); s.seal(26, 10);
   s.addDeco({ type: 'wave', x: 0, y: 15, w: 32 });
   s.addDeco({ type: 'compass', x: 16, y: 6 });

@@ -4,7 +4,7 @@
 
 ```bash
 # No dependencies are required. Node 18+ is enough.
-npm test                 # 59 node:test assertions, including 37 bot runs
+npm test                 # 62 node:test assertions, including 38 bot runs
 npm run validate         # structural check of every spread
 npm run ascii 3-5        # print a spread's tile map
 npm start                # dev server on http://localhost:12000
@@ -22,6 +22,8 @@ The game has no `npm install` step. `package.json` has no runtime or dev depende
 | Mechanics | `tests/mechanics.test.js` | Page-fold lift/unfold, ink-dive entry/surface, blot pip spend and wet ink, gold-leaf burst multiplier. |
 | Movement feel | `tests/movement.test.js` | Full/tap jump heights, acceleration/deceleration timing, coyote time, jump buffer, wall slide/wall jump, corner correction. |
 | Save/progression | `tests/save.test.js` | Fresh save, best-record merging, chapter/spread unlocks, epilogue finish, settings round-trip, collectible totals. |
+| Tutorial | `tests/tutorial.test.js` | The Tutorial teaches every verb, has six notes, and is bot-completable. |
+| Build | `tests/build.test.js` | Runs `tools/bundle.js`; checks that multi-name exports (especially `HH`) are present and the tutorial is in `dist/rubric.html`. |
 
 `tests/harness.js` builds a `World` from a spread ID; `tests/bot.js` is the runner.
 
@@ -29,8 +31,8 @@ The game has no `npm install` step. `package.json` has no runtime or dev depende
 
 ```
 npm test
-ℹ tests 59
-ℹ pass 59
+ℹ tests 62
+ℹ pass 62
 ℹ fail 0
 ```
 
@@ -38,7 +40,7 @@ Run three times in a row with the same result.
 
 ```
 npm run validate
-37/37 spreads valid.
+37/37 campaign spreads valid.
 ```
 
 Browser verification (Chrome, 1920×1080, headless via CDP):
@@ -49,8 +51,11 @@ Browser verification (Chrome, 1920×1080, headless via CDP):
 - A full 37-spread teleport playthrough reached the FINIS screen.
 - Reload → Continue resumed at 1-2 after completing 1-1.
 - AudioContext reached `running` and started title/chapter music after a **trusted** CDP mouse click.
-- 61 FPS measured over 2 seconds on 1-1 and on 7-5 (the busiest boss spread).
-- `dist/rubric.html` boots and starts 1-1 with no exceptions.
+- **~30 FPS** measured over 2 seconds on 1-1 and on 7-5 (the busiest boss spread) in the headless software-rendered test browser. The Stage 3 build measured 29.3 FPS under the same conditions, so this pass is not a performance regression. A GPU-backed browser should be faster; the fixed-step simulation remains stable at this rate.
+- `dist/rubric.html` boots, starts 1-1, opens the Tutorial, and jumps from a platform with no exceptions.
+- The jump-from-platform test records finite `x/y` at every sample and returns to the platform; the old built file produced `y: NaN` and a `createRadialGradient` exception.
+- The Tutorial start, note toggle, fold bridge, pin, bell, dive, and lesson-complete card were played through CDP.
+- Note text is per-note; `G` opens and closes the note box; the hint is hidden while a note is active.
 
 ## What the bot actually does
 
