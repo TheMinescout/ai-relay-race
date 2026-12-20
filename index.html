@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>RUBRIC: The Unbound Folio</title>
+<meta name="description" content="RUBRIC: The Unbound Folio — a kinetic ink-and-paper platformer set inside a living medieval illuminated manuscript. Fold the page, dive the ink, and restore the book." />
+<meta name="theme-color" content="#1b1410" />
+<meta property="og:title" content="RUBRIC: The Unbound Folio" />
+<meta property="og:description" content="A kinetic ink-and-paper platformer inside a living illuminated manuscript." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23eadcb0'/%3E%3Cpath d='M14 50V14h16c9 0 14 5 14 13 0 6-3 10-8 12l10 11h-9L29 40h-7v10zm8-17h8c5 0 8-2 8-6s-3-6-8-6h-8z' fill='%23e63222'/%3E%3Ccircle cx='48' cy='16' r='5' fill='%231b1410'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="app">
+  <div id="stage" aria-label="RUBRIC: The Unbound Folio game">
+    <canvas id="game" width="1024" height="576" aria-label="Game view"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="grain" aria-hidden="true"></div>
+    <div id="hud" aria-live="polite">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div id="hud-chapter" class="smallcaps">Chapter I · The Preface of Margins</div>
+          <div id="hud-spread">1-1 · The First Word</div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-stat" title="Gold-Leaf Seals"><span class="seal-ico"></span><span id="hud-seals">0/3</span></div>
+          <div class="hud-stat" title="Pigment Vials"><span class="vial-ico"></span><span id="hud-vials">0/1</span></div>
+          <div class="hud-stat" title="Time in this spread"><span class="clock-ico"></span><span id="hud-time">0:00</span></div>
+        </div>
+      </div>
+      <div id="hud-boss" class="hidden">
+        <div id="boss-name">The Chimera of Misprints</div>
+        <div id="boss-bar"><i id="boss-fill"></i><b id="boss-segs"></b></div>
+      </div>
+      <div id="hud-pips" title="Ink Reserve"></div>
+      <div id="hud-hint" class="hidden"></div>
+      <div id="note-box" class="hidden">
+        <div id="note-who">Sir Cochlea</div>
+        <div id="note-text"></div>
+        <div class="note-key">press <kbd>G</kbd> to peek</div>
+      </div>
+      <div id="hud-controls" class="smallcaps">← → move · <kbd>Space</kbd> jump · <kbd>Shift</kbd> dive · <kbd>X</kbd> nib · <kbd>F</kbd> fold · <kbd>Q</kbd> pin · <kbd>Esc</kbd> pause</div>
+    </div>
+    <section id="screen-title" class="screen active" data-screen="title">
+      <div class="title-inner">
+        <div class="title-flourish" aria-hidden="true">
+          <svg viewBox="0 0 420 40" class="flourish-svg"><path d="M4 20h150c18 0 18-14 36-14s18 14 36 14h4M416 20H266c-18 0-18 14-36 14s-18-14-36-14h-4" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="210" cy="20" r="4" fill="currentColor"/><path d="M196 20l-10-6v12zM224 20l10-6v12z" fill="currentColor"/></svg>
+        </div>
+        <h1 class="logo" aria-label="Rubric"><span class="logo-r">R</span><span class="logo-rest">UBRIC</span></h1>
+        <div class="logo-sub">The Unbound Folio</div>
+        <p class="title-tagline">A kinetic ink-and-paper platformer inside a living illuminated manuscript.</p>
+        <nav class="menu-list" aria-label="Main menu">
+          <button class="rubric-btn primary" data-action="continue" id="btn-continue">Continue</button>
+          <button class="rubric-btn" data-action="new">New Game</button>
+          <button class="rubric-btn" data-action="chapters">Chapters</button>
+          <button class="rubric-btn" data-action="settings">Settings</button>
+          <button class="rubric-btn" data-action="controls">Controls &amp; Tutorial</button>
+          <button class="rubric-btn" data-action="credits">Credits</button>
+        </nav>
+        <div class="title-footer">
+          <span id="title-progress">No pages restored yet.</span>
+          <span class="dot">·</span>
+          <span>v1.0 · AI Relay Race Stage 3</span>
+        </div>
+      </div>
+      <div class="marginalia left" aria-hidden="true">fol. j</div>
+      <div class="marginalia right" aria-hidden="true">incipit liber</div>
+    </section>
+    <section id="screen-chapters" class="screen" data-screen="chapters">
+      <div class="panel wide parchment">
+        <header class="panel-head"><h2>The Folio</h2><p class="sub">Choose a chapter. Seals and vials are kept per spread.</p></header>
+        <div id="chapter-grid" class="chapter-grid"></div>
+        <div class="panel-foot">
+          <div id="chapter-totals" class="smallcaps"></div>
+          <button class="rubric-btn small" data-action="title">Back to Title</button>
+        </div>
+      </div>
+    </section>
+    <section id="screen-intro" class="screen" data-screen="intro">
+      <div class="intro-inner">
+        <div id="intro-roman" class="intro-roman">I</div>
+        <div class="intro-rule" aria-hidden="true"></div>
+        <div id="intro-chapter-name" class="intro-chapter">The Preface of Margins</div>
+        <h2 id="intro-spread-title">The First Margin</h2>
+        <p id="intro-spread-sub" class="intro-sub"></p>
+        <p id="intro-blurb" class="intro-blurb"></p>
+        <div id="intro-note" class="intro-note hidden"><span class="who">Sir Cochlea</span><span class="text"></span></div>
+        <div class="intro-actions">
+          <button class="rubric-btn primary" data-action="begin" id="btn-begin">Turn the Page</button>
+          <button class="rubric-btn small" data-action="chapters">Folio</button>
+        </div>
+        <div class="intro-keys smallcaps">Move ← → · Jump Space · Dive Shift · Nib X · Fold F · Pin Q · Blot V · Peek G</div>
+      </div>
+    </section>
+    <section id="screen-pause" class="screen" data-screen="pause">
+      <div class="panel parchment narrow">
+        <header class="panel-head"><h2>Held Breath</h2><p class="sub" id="pause-spread"></p></header>
+        <nav class="menu-list">
+          <button class="rubric-btn primary" data-action="resume">Resume</button>
+          <button class="rubric-btn" data-action="restart-checkpoint">Return to Ribbon</button>
+          <button class="rubric-btn" data-action="restart-spread">Restart Spread</button>
+          <button class="rubric-btn" data-action="controls">Controls</button>
+          <button class="rubric-btn" data-action="settings">Settings</button>
+          <button class="rubric-btn" data-action="chapters">Quit to Folio</button>
+        </nav>
+        <div class="panel-foot smallcaps" id="pause-stats"></div>
+      </div>
+    </section>
+    <section id="screen-settings" class="screen" data-screen="settings">
+      <div class="panel parchment">
+        <header class="panel-head"><h2>Settings</h2><p class="sub">Tune the book to your hand.</p></header>
+        <div class="settings-grid">
+          <div class="settings-col">
+            <h3>Sound</h3>
+            <label class="slider-row"><span>Master</span><input type="range" id="set-master" min="0" max="1" step="0.01" /><output id="out-master"></output></label>
+            <label class="slider-row"><span>Music</span><input type="range" id="set-music" min="0" max="1" step="0.01" /><output id="out-music"></output></label>
+            <label class="slider-row"><span>Effects</span><input type="range" id="set-sfx" min="0" max="1" step="0.01" /><output id="out-sfx"></output></label>
+            <label class="toggle-row"><span>Mute all</span><input type="checkbox" id="set-mute" /><i class="wax"></i></label>
+          </div>
+          <div class="settings-col">
+            <h3>Comfort</h3>
+            <label class="toggle-row"><span>Screen shake</span><input type="checkbox" id="set-shake" /><i class="wax"></i></label>
+            <label class="toggle-row"><span>Reduce motion</span><input type="checkbox" id="set-motion" /><i class="wax"></i></label>
+            <label class="toggle-row"><span>Colour-blind palette</span><input type="checkbox" id="set-colorblind" /><i class="wax"></i></label>
+            <label class="toggle-row"><span>Extra ink pips</span><input type="checkbox" id="set-pips" /><i class="wax"></i></label>
+            <label class="toggle-row"><span>Invincible (assist)</span><input type="checkbox" id="set-invincible" /><i class="wax"></i></label>
+            <label class="toggle-row"><span>Show hints</span><input type="checkbox" id="set-hints" /><i class="wax"></i></label>
+            <label class="select-row"><span>Fold style</span><select id="set-fold"><option value="toggle">Toggle</option><option value="hold">Hold</option></select></label>
+          </div>
+        </div>
+        <div class="panel-foot">
+          <button class="rubric-btn small danger" data-action="reset-progress">Erase all progress…</button>
+          <div class="spacer"></div>
+          <button class="rubric-btn" data-action="back">Back</button>
+        </div>
+      </div>
+    </section>
+    <section id="screen-controls" class="screen" data-screen="controls">
+      <div class="panel parchment wide">
+        <header class="panel-head"><h2>How to Read the Page</h2><p class="sub">Every mark is a rule. Learn the hand, then break it.</p></header>
+        <div class="controls-layout">
+          <div class="keys-card">
+            <h3>The Hand</h3>
+            <table class="keys">
+              <tr><td><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></td><td>Run</td></tr>
+              <tr><td><kbd>Space</kbd> / <kbd>Z</kbd></td><td>Jump (hold for height)</td></tr>
+              <tr><td><kbd>S</kbd> / <kbd>↓</kbd></td><td>Drop through vines</td></tr>
+              <tr><td><kbd>Shift</kbd> / <kbd>C</kbd></td><td>Ink-Dive (in wet ink)</td></tr>
+              <tr><td><kbd>X</kbd> / <kbd>J</kbd></td><td>Split-Nib Strike</td></tr>
+              <tr><td><kbd>V</kbd> / <kbd>I</kbd></td><td>Blot-Drop</td></tr>
+              <tr><td><kbd>F</kbd> / <kbd>E</kbd></td><td>Page-Fold</td></tr>
+              <tr><td><kbd>Q</kbd> / <kbd>U</kbd></td><td>Wax Pin</td></tr>
+              <tr><td><kbd>G</kbd></td><td>Peek at Sir Cochlea</td></tr>
+              <tr><td><kbd>Esc</kbd> / <kbd>P</kbd></td><td>Pause</td></tr>
+              <tr><td><kbd>R</kbd></td><td>Return to ribbon</td></tr>
+            </table>
+          </div>
+          <div class="mechanic-cards">
+            <article><h4>Ink-Dive &amp; Ink-Burst</h4><p>Hold <b>Dive</b> in wet ink to swim. Release to burst out with momentum — chain bursts across gaps. Gold leaf multiplies the burst.</p></article>
+            <article><h4>Split-Nib Strike &amp; Pogo</h4><p><b>Nib</b> cuts threads, rings bells, snips projectiles and stuns enemies. Strike downward to pogo off shells, thorns and hazards.</p></article>
+            <article><h4>Blot-Drop</h4><p>In the air, <b>Blot</b> slams down and splashes ink; on the ground or a wall it leaves a clinging blot. Three pips, refilled by dry ground or ink.</p></article>
+            <article><h4>Page-Fold</h4><p><b>Fold</b> lifts one half of the spread and mirrors it across the crease. A wall becomes a road. Jump as the fold snaps for a Crease-Vault.</p></article>
+            <article><h4>Wet-Ink Blotting</h4><p>Unfold while touching wet ink to leave a mirrored imprint on the bare half. Imprints are temporary platforms.</p></article>
+            <article><h4>Wax Pins</h4><p>While folded, press <b>Pin</b> near a lifted plank to glue it to your side. Press again to recall it. Later chapters grant two pins.</p></article>
+          </div>
+        </div>
+        <div class="panel-foot"><button class="rubric-btn" data-action="back">Back</button></div>
+      </div>
+    </section>
+    <section id="screen-credits" class="screen" data-screen="credits">
+      <div class="panel parchment narrow credits">
+        <header class="panel-head"><h2>Colophon</h2><p class="sub">RUBRIC: The Unbound Folio</p></header>
+        <p class="credit-line">A kinetic ink-and-paper platformer.</p>
+        <p class="credit-line">Original concept &amp; Game Design Document — <b>Gemini</b><br/>Foundation &amp; simulation — <b>Claude Sonnet 5.5</b><br/>Full game, chapters, art direction &amp; interface — <b>DeepSeek V4.1 Flash Extra High</b><br/>Experiment — <b>AI Relay Race, Stage 3</b></p>
+        <p class="credit-line small">All art is drawn procedurally in canvas. All music and effects are synthesised in the browser with the Web Audio API. No external assets, fonts or libraries are used.</p>
+        <p class="credit-line dedication">For every hand that ever touched a page.</p>
+        <div class="panel-foot"><button class="rubric-btn" data-action="back">Back</button></div>
+      </div>
+    </section>
+    <section id="screen-spread" class="screen" data-screen="spread">
+      <div class="panel parchment narrow complete-card">
+        <div class="complete-ornament" aria-hidden="true">❧</div>
+        <header class="panel-head"><h2 id="spread-complete-title">The Margin Holds</h2><p class="sub" id="spread-complete-sub"></p></header>
+        <div class="stat-grid">
+          <div><span class="stat-label">Seals</span><b id="stat-seals">0 / 0</b></div>
+          <div><span class="stat-label">Vial</span><b id="stat-vial">—</b></div>
+          <div><span class="stat-label">Time</span><b id="stat-time">0:00</b></div>
+          <div><span class="stat-label">Ribbons lost</span><b id="stat-deaths">0</b></div>
+        </div>
+        <div class="complete-actions">
+          <button class="rubric-btn primary" data-action="next-spread" id="btn-next-spread">Next Spread</button>
+          <button class="rubric-btn" data-action="retry-spread">Re-read</button>
+          <button class="rubric-btn small" data-action="chapters">Folio</button>
+        </div>
+      </div>
+    </section>
+    <section id="screen-chapter" class="screen" data-screen="chapter">
+      <div class="panel parchment narrow complete-card chapter-complete">
+        <div id="chapter-complete-roman" class="complete-roman">I</div>
+        <header class="panel-head"><h2 id="chapter-complete-name">The Preface of Margins</h2><p class="sub">Chapter complete</p></header>
+        <p id="chapter-complete-blurb" class="complete-blurb"></p>
+        <div id="chapter-complete-stats" class="smallcaps"></div>
+        <div class="complete-actions">
+          <button class="rubric-btn primary" data-action="next-chapter" id="btn-next-chapter">Turn to the Next Chapter</button>
+          <button class="rubric-btn small" data-action="chapters">Folio</button>
+        </div>
+      </div>
+    </section>
+    <section id="screen-complete" class="screen" data-screen="complete">
+      <div class="complete-inner">
+        <div class="complete-star" aria-hidden="true">✦</div>
+        <h2 class="finis">FINIS</h2>
+        <p class="finis-sub">The folio is unbound, and it is yours.</p>
+        <div id="final-stats" class="final-stats"></div>
+        <div class="complete-actions">
+          <button class="rubric-btn primary" data-action="credits">Colophon</button>
+          <button class="rubric-btn" data-action="chapters">Return to the Folio</button>
+          <button class="rubric-btn small" data-action="title">Title</button>
+        </div>
+        <p class="signature">RUBRIC, in vermilion.</p>
+      </div>
+    </section>
+    <div id="toast" class="toast hidden" role="status"></div>
+    <div id="fade" aria-hidden="true"></div>
+    <div id="pause-badge" class="hidden">PAUSED</div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

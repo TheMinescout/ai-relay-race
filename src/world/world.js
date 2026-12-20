@@ -5,11 +5,19 @@ import { parseLevel } from './level.js';
 import { Crease, FoldState } from './fold.js';
 import { InkField } from './ink.js';
 import { Fx } from './fx.js';
-import { Snail, Plat, Gate, Thread, Checkpoint, Note } from '../entities/entities.js';
+import {
+  Snail, Hare, Charger, Beetle, Spider, Cherub, Mite, Moth,
+  Bouncer, Bell, Seal, Vial, Plat, Gate, Thread, Checkpoint, Note, Blade,
+} from '../entities/entities.js';
+import { Projectile } from '../entities/projectiles.js';
+import { Chimera, Leviathan, Wraith, CinderSwarm } from '../entities/bosses.js';
 import { Player, HW, HH } from '../entities/player.js';
 
-export const DEFAULT_SETTINGS = { imprintMult: 1, extraPips: false, invincible: false, foldMode: 'toggle' };
-export const DEFAULT_ABILITIES = { fold: true, blot: false, pins: 0 };
+export const DEFAULT_SETTINGS = {
+  imprintMult: 1, extraPips: false, invincible: false, foldMode: 'toggle',
+  colorblind: false, screenShake: true, reduceMotion: false,
+};
+export const DEFAULT_ABILITIES = { fold: true, blot: false, pins: 0, unders: false };
 
 const rank = (t) => (isSolidTile(t) ? 3 : isHazardTile(t) ? 2 : t === T.ONEWAY ? 1 : 0);
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -17,18 +25,23 @@ const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h 
 export class World {
   constructor(def, ctx = {}) {
     this.def = def;
+    this.title = def.title || '';
+    this.subtitle = def.subtitle || '';
+    this.chapter = def.chapter || 1;
     this.abilities = { ...DEFAULT_ABILITIES, ...(ctx.abilities || {}) };
     this.settings = { ...DEFAULT_SETTINGS, ...(ctx.settings || {}) };
     this.listener = ctx.listener || null;
     const lv = parseLevel(def);
     if (lv.errors.length) throw new Error(`Level ${def.id}: ${lv.errors.join('; ')}`);
     this.w = lv.w; this.h = lv.h; this.tiles = lv.tiles; this.pxW = lv.w * TILE; this.pxH = lv.h * TILE;
-    const c = def.crease || { axis: 'v', x: lv.w / 2, y: 0 };
-    this.crease = new Crease(c.axis, c.x, c.y);
+
+    const creaseDefs = def.creases || [def.crease || { axis: 'v', x: lv.w / 2, y: 0 }];
+    this.creases = creaseDefs.map((c) => new Crease(c.axis, c.x ?? lv.w / 2, c.y ?? 0));
+    this.crease = this.creases[0];
     this.fold = new FoldState();
     this.fx = new Fx();
+    this.foldBurn = 0; this.singeWarned = false;
 
-    // Ink: static calligraphy tiles + authored shapes
     this.ink = new InkField(lv.w, lv.h);
     for (const [x, y] of lv.inkTiles) this.ink.fillRect('base', x * TILE, y * TILE, TILE, TILE);
     for (const s of def.shapes || []) {
@@ -37,15 +50,28 @@ export class World {
       else if (s.type === 'rect') this.ink.fillRect('base', s.x * TILE, s.y * TILE, s.w * TILE, s.h * TILE);
     }
 
-    // Entities
     this.snails = lv.snails.map((s) => new Snail(s.x, s.y));
-    this.plats = []; this.gates = []; this.threads = []; this.notes = [];
+    this.hares = lv.hares.map((s) => new Hare(s.x, s.y));
+    this.chargers = lv.chargers.map((s) => new Charger(s.x, s.y));
+    this.beetles = lv.beetles.map((s) => new Beetle(s.x, s.y));
+    this.spiders = lv.spiders.map((s) => new Spider(s.x, s.y));
+    this.cherubs = lv.cherubs.map((s) => new Cherub(s.x, s.y));
+    this.mites = lv.mites.map((s) => new Mite(s.x, s.y));
+    this.moths = lv.moths.map((s) => new Moth(s.x, s.y));
+    this.bouncers = lv.bouncers.map((b) => new Bouncer(b.x, b.y));
+    this.bells = lv.bells.map((b) => new Bell(b.x, b.y));
+    this.seals = lv.seals.map((s) => new Seal(s.x, s.y));
+    this.vials = lv.vials.map((s) => new Vial(s.x, s.y));
+    this.notes = lv.notes.map((n) => new Note(n));
+    if (def.note && !this.notes.length && lv.start) this.notes.push(new Note({ x: lv.start.x, y: lv.start.y, text: def.note.text, who: def.note.who }));
+
+    this.plats = []; this.gates = []; this.threads = []; this.blades = [];
     for (const e of def.entities || []) {
-      if (e.type === 'plat') this.plats.push(new Plat(e, this.crease.sideOfPx((e.x + e.w / 2) * TILE, (e.y + 0.5) * TILE)));
+      if (e.type === 'plat') this.plats.push(new Plat(e, this.creases[0].sideOfPx((e.x + e.w / 2) * TILE, (e.y + 0.5) * TILE)));
       else if (e.type === 'gate') this.gates.push(new Gate(e));
       else if (e.type === 'thread') this.threads.push(new Thread(e));
-      else if (e.type === 'note') this.notes.push(new Note(e));
-      else if (e.type === 'snail') this.snails.push(new Snail(e.x, e.y));
+      else if (e.type === 'blade') this.blades.push(new Blade(e));
+      else if (e.type === 'bell') { const b = new Bell(e.x, e.y); b.target = e.target; this.bells.push(b); }
     }
     this.checkpoints = lv.checkpoints.map((c2) => new Checkpoint(c2.x, c2.y));
     this.start = { x: lv.start.x * TILE + TILE / 2, y: (lv.start.y + 1) * TILE };
@@ -53,29 +79,48 @@ export class World {
     this.checkpoint = null;
     this.player = new Player(this);
     this.player.reset(this.start.x, this.start.y - HH);
+
+    this.boss = null;
+    if (def.boss === 'chimera') this.boss = new Chimera();
+    else if (def.boss === 'leviathan') this.boss = new Leviathan(def.bossOpts || {});
+    else if (def.boss === 'wraith') this.boss = new Wraith();
+    else if (def.boss === 'swarm') this.boss = new CinderSwarm();
+    this.locked = !!def.boss;
+    this.bossDown = false;
+
+    this.regions = (def.regions || []).map((r) => ({ ...r }));
+    this.winds = [];
+    this.surge = (def.regions || []).find((r) => r.type === 'surge') || null;
+    this.surgeY = this.surge ? this.pxH + 120 : null;
+    this.surgeT = 0;
+
+    this.projectiles = [];
     this.time = 0; this.completed = false; this.activeNote = null; this.deaths = 0; this.peek = false;
-    this.wantUnfold = false;
+    this.wantUnfold = false; this.visited = false;
+    this.sealsTaken = 0; this.vialTaken = false;
   }
 
   emit(name, data) { if (this.listener) this.listener(name, data); }
   maxPips() { return this.settings.extraPips ? PHYS.PIPS_ASSIST : PHYS.PIPS; }
   get liftedSide() { return this.fold.active ? 1 - this.fold.homeSide : -1; }
 
-  // ---------- tile / ink / solid queries (fold-aware) ----------
   rawTile(tx, ty, oob = T.EMPTY) {
     if (tx < 0 || tx >= this.w) return oob === T.EMPTY ? T.EMPTY : T.SOLID;
     if (ty < 0 || ty >= this.h) return T.EMPTY;
     return this.tiles[ty * this.w + tx];
   }
-  /** Tile as the player experiences it right now. While folded, the lifted half is a paper wall and the home half is overlaid with the mirrored half. */
   tileAt(tx, ty) {
     if (tx < 0 || tx >= this.w) return T.SOLID;
     if (ty < 0 || ty >= this.h) return T.EMPTY;
-    const t = this.tiles[ty * this.w + tx], f = this.fold;
+    const f = this.fold, raw = this.tiles[ty * this.w + tx];
+    const side = this.crease.sideOfTile(tx, ty);
+    let t = raw;
+    if (raw === T.UNDERS) t = (f.active && side === f.homeSide) ? T.SOLID : T.EMPTY;
     if (!f.active) return t;
-    if (this.crease.sideOfTile(tx, ty) !== f.homeSide) return T.PAPER;
+    if (side !== f.homeSide) return T.PAPER;
     const [mx, my] = this.crease.reflectTile(tx, ty);
-    const m = (mx < 0 || my < 0 || mx >= this.w || my >= this.h) ? T.EMPTY : this.tiles[my * this.w + mx];
+    let m = (mx < 0 || my < 0 || mx >= this.w || my >= this.h) ? T.EMPTY : this.tiles[my * this.w + mx];
+    if (m === T.UNDERS) m = T.SOLID;
     return rank(m) > rank(t) ? m : t;
   }
   inkAtPx(x, y) {
@@ -89,8 +134,8 @@ export class World {
   }
   solidAtPx(x, y) { return isSolidTile(this.tileAt(Math.floor(x / TILE), Math.floor(y / TILE))); }
   rawSolidAtPx(x, y) { return isSolidTile(this.rawTile(Math.floor(x / TILE), Math.floor(y / TILE), T.SOLID)); }
+  entSolid(ent, x, y) { return this.isLifted(ent) ? this.rawSolidAtPx(x, y) : this.solidAtPx(x, y); }
 
-  /** Rectangle of an entity as it currently acts: mirrored if it lives on the lifted page. */
   effRect(ent) {
     const r = ent.rect;
     if (this.fold.active && this.crease.sideOfPx(r.x + r.w / 2, r.y + r.h / 2) !== this.fold.homeSide) return this.crease.reflectRect(r);
@@ -115,11 +160,10 @@ export class World {
     for (const r of this.collectSolids(box)) if (!r.oneway && overlap(box, r)) return true;
     return false;
   }
-  /** Minimum-displacement free position near `box` (Ink-Squirt). Returns {x,y} offset or null. */
   nearestFree(box, maxR = FOLD.SQUIRT_RADIUS) {
     if (!this.overlapsSolid(box)) return { x: 0, y: 0 };
     for (let d = 2; d <= maxR; d += 2) {
-      for (let a = 0; a < 32; a++) {   // start straight up, sweep around
+      for (let a = 0; a < 32; a++) {
         const ang = -Math.PI / 2 + (a / 32) * Math.PI * 2;
         const dx = Math.round(Math.cos(ang) * d), dy = Math.round(Math.sin(ang) * d);
         const b = { x: box.x + dx, y: box.y + dy, w: box.w, h: box.h };
@@ -129,27 +173,32 @@ export class World {
     }
     return null;
   }
-
   // ---------- fold ----------
+  pickCrease() {
+    const p = this.player;
+    let best = this.creases[0], bd = Infinity;
+    for (const c of this.creases) { const d = Math.abs(c.distancePx(p.x, p.y)); if (d < bd) { bd = d; best = c; } }
+    return best;
+  }
   toggleFold() {
     if (!this.abilities.fold || this.completed || this.player.state === 'dead') return;
     const f = this.fold, p = this.player;
-    if (f.state === 'flat') { f.begin(this.crease.sideOfPx(p.x, p.y)); this.emit('foldStart'); }
-    else if (f.state === 'folded') { f.beginUnfold(); this.emit('foldStart'); }
+    if (f.state === 'flat') {
+      this.crease = this.pickCrease();
+      f.begin(this.crease.sideOfPx(p.x, p.y)); this.foldBurn = 0; this.singeWarned = false;
+      this.emit('foldStart');
+    } else if (f.state === 'folded') { f.beginUnfold(); this.foldBurn = 0; this.emit('foldStart'); }
   }
   canVault(p) {
     return this.abilities.fold && this.fold.vaultOpen && Math.abs(this.crease.distancePx(p.x, p.y)) <= PHYS.VAULT_DIST;
   }
   consumeVault() { this.fold.vaultT = 99; this.fx.addShake(2); this.emit('vault'); }
-
   handleFoldEvent(ev) {
     if (ev === 'foldSwitch') this.onFoldSwitch();
     else if (ev === 'unfoldSwitch') this.onUnfoldSwitch();
     else if (ev === 'sweepStart') this.emit('sweep');
-    else if (ev === 'folded' || ev === 'flat') { this.fx.addShake(2.5); this.emit(ev === 'folded' ? 'thwack' : 'thwackUp'); if (ev === 'flat') this.maybeHoldUnfold(); }
+    else if (ev === 'folded' || ev === 'flat') { this.fx.addShake(2.5); this.emit(ev === 'folded' ? 'thwack' : 'thwackUp'); }
   }
-  maybeHoldUnfold() { /* reserved: hold-mode re-fold */ }
-
   squirtPlayer() {
     const p = this.player, box = p.box;
     const off = this.nearestFree(box);
@@ -168,7 +217,6 @@ export class World {
   }
   onUnfoldSwitch() {
     const f = this.fold, c = this.crease, moved = [];
-    // Wax Pins: pinned objects on the lifted page stay with Rubric -> they move to their mirrored (home) position.
     for (const o of this.plats) {
       if (o.pinned && c.sideOfPx(o.x + o.w / 2, o.y + o.h / 2) !== f.homeSide) {
         const from = { x: o.x, y: o.y, w: o.w, h: o.h, side: o.side, pinHome: o.pinHome };
@@ -179,12 +227,11 @@ export class World {
       }
     }
     f.active = false;
-    if (!this.squirtPlayer()) {   // could not make room: restore and bounce back (never crush)
-      for (const [o, from] of moved) { Object.assign(o, { x: from.x, y: from.y, w: from.w, h: from.h, side: from.side, pinHome: from.pinHome }); }
+    if (!this.squirtPlayer()) {
+      for (const [o, from] of moved) Object.assign(o, { x: from.x, y: from.y, w: from.w, h: from.h, side: from.side, pinHome: from.pinHome });
       f.active = true; f.jam('folded'); this.emit('jam'); this.fx.addShake(3);
       return;
     }
-    // Wet-Ink Blotting: stamp mirrored imprints across the crease, both directions.
     const mirror = (cx, cy) => { const [x, y] = c.reflectPx((cx + 0.5) * INK_CELL, (cy + 0.5) * INK_CELL); return [Math.floor(x / INK_CELL), Math.floor(y / INK_CELL)]; };
     const n = this.ink.stampMirrored(mirror, FOLD.IMPRINT_TIME * this.settings.imprintMult);
     if (n > 0) this.emit('stamp', { cells: n });
@@ -192,7 +239,7 @@ export class World {
 
   // ---------- wax pins ----------
   pinAction() {
-    if (!this.abilities.pins) return;
+    if (!this.abilities.pins) { this.emit('pinDenied'); return; }
     const f = this.fold, p = this.player, pinned = this.plats.filter((o) => o.pinned);
     if (f.state === 'folded' && pinned.length < this.abilities.pins) {
       let best = null, bd = FOLD.PIN_RANGE;
@@ -203,9 +250,10 @@ export class World {
         const d = Math.hypot(dx, dy);
         if (d <= bd) { bd = d; best = o; }
       }
-      if (best) { best.pinned = true; this.emit('pin'); this.fx.burst(this.effRect(best).x + 20, this.effRect(best).y, 10, { color: '#c8281a', speed: 120 }); return; }
+      if (best) { best.pinned = true; this.emit('pin'); const r = this.effRect(best); this.fx.burst(r.x + 20, r.y, 10, { color: '#c8281a', speed: 120 }); return; }
     }
     if (pinned.length && (f.state === 'flat' || f.state === 'folded')) this.recall(pinned[0]);
+    else this.emit('pinDenied');
   }
   recall(o) {
     if (o.pinHome) {
@@ -219,61 +267,154 @@ export class World {
   // ---------- nib ----------
   nibStrike(p, rect, dir) {
     if (p.nibHit) return;
-    // Binding threads (forward / up flicks)
     if (dir !== 'down') for (const t of this.threads) {
-      if (!t.cut && overlap(rect, t.rect)) { t.cut = true; p.nibHit = true; this.emit('snip'); for (const g of this.gates) if (g.id === t.target) g.open = true; this.fx.burst(t.x + 4, rect.y, 8, { color: '#c9b78a', speed: 90, grav: 200 }); }
+      if (!t.cut && overlap(rect, t.rect)) {
+        t.cut = true; p.nibHit = true; this.emit('snip');
+        for (const g of this.gates) if (g.id === t.target) g.open = true;
+        this.fx.burst(t.x + 4, rect.y, 8, { color: '#c9b78a', speed: 90, grav: 200 });
+      }
     }
-    // Snails: shell top = pogo target; the front is a lance, so forward flicks just clang
-    for (const s of this.snails) {
-      const r = this.effRect(s);
+    if (dir !== 'down') for (const b of this.bells) {
+      const r = this.effRect(b);
+      if (b.ring <= 0 && overlap(rect, r)) {
+        b.ring = 1.1; p.nibHit = true; this.emit('bell');
+        for (const g of this.gates) if (g.id === b.target) g.open = true;
+        this.fx.burst(r.x + 10, r.y, 12, { color: '#d9a82b', speed: 140, grav: 80 });
+      }
+    }
+    if (dir !== 'down') for (const pr of this.projectiles) {
+      if (!pr.dead && pr.kind !== 'sweep' && overlap(rect, pr.rect)) {
+        pr.dead = true; p.nibHit = true; this.emit('snipe');
+        this.fx.burst(pr.x, pr.y, 8, { color: pr.color, speed: 110, grav: 100, size: 2.5 });
+      }
+    }
+    if (this.boss && !this.boss.defeated) for (const wp of this.boss.weakpoints()) {
+      if (overlap(rect, wp)) { if (this.boss.hit(this, wp)) { p.nibHit = true; if (dir === 'down') p.pogo(); } return; }
+    }
+    const all = [...this.snails, ...this.hares, ...this.chargers, ...this.beetles, ...this.spiders, ...this.cherubs, ...this.mites, ...this.moths];
+    for (const e of all) {
+      if (!e.alive) continue;
+      const r = this.effRect(e);
       if (!overlap(rect, r)) continue;
-      if (dir === 'down') { p.pogo(); this.emit('pogo'); s.clang = 0.25; return; }
-      s.clang = 0.25; p.nibHit = true; this.emit('clang');
+      if (e instanceof Snail) {
+        if (dir === 'down') { p.pogo(); this.emit('pogo'); e.clang = 0.25; return; }
+        e.clang = 0.25; p.nibHit = true; this.emit('clang'); return;
+      }
+      if (e instanceof Moth && !e.dim && dir === 'down') { p.die(); return; }
+      if (dir === 'down') { this.killEnemy(e); p.pogo(); this.emit('pogo'); return; }
+      if (e instanceof Spider || e instanceof Mite) { this.killEnemy(e); p.nibHit = true; this.emit('snip'); return; }
+      e.hurtT = 0.9; p.nibHit = true; this.emit('clang');
+      this.fx.burst(r.x + r.w / 2, r.y + r.h / 2, 6, { color: '#d9a82b', speed: 90, size: 2 });
+      return;
     }
-    if (dir === 'down') {   // thorns are valid pogo surfaces
+    if (dir === 'down') {
       for (let ty = Math.floor(rect.y / TILE); ty <= Math.floor((rect.y + rect.h) / TILE); ty++)
         for (let tx = Math.floor(rect.x / TILE); tx <= Math.floor((rect.x + rect.w) / TILE); tx++)
           if (isHazardTile(this.tileAt(tx, ty))) { p.pogo(); this.emit('pogo'); this.fx.burst(p.x, p.y + HH, 6, { color: '#d9a82b', speed: 120 }); return; }
+    }
+  }
+  killEnemy(e) {
+    if (!e.alive) return;
+    e.alive = false;
+    this.emit('enemyDown');
+    this.fx.burst(e.cx, e.cy, 16, { color: '#1b1410', speed: 170, size: 3, life: 0.7 });
+  }
+
+  // ---------- projectiles / wind ----------
+  spawnProjectile(def) { const pr = new Projectile(def); this.projectiles.push(pr); return pr; }
+  addWind(x, y, w, h, ax) {
+    this.winds.push({ x: x - w / 2, y: y - h / 2, w, h, ax, ay: 0, life: 0.35 });
+    if (this.winds.length > 48) this.winds.splice(0, this.winds.length - 48);
+  }
+
+  // ---------- bosses ----------
+  onWraithPhase(n) {
+    if (this.fold.state === 'folded') this.toggleFold();
+    if (this.creases.length > 1) {
+      const idx = this.creases.indexOf(this.crease);
+      this.crease = this.creases[(idx + 1) % this.creases.length];
+    }
+    this.fx.addShake(6);
+    this.emit('wraithPhase', { phase: n, axis: this.crease.axis });
+    for (let i = 0; i < 24; i++) this.fx.burst(Math.random() * this.pxW, Math.random() * this.pxH * 0.7, 2, { color: '#e63222', speed: 80, life: 1.2, size: 3 });
+  }
+  tryBossHitFromBurst() {
+    if (!this.boss || this.boss.defeated) return;
+    const p = this.player;
+    if (p.state !== 'normal' || p.burstTimer <= 0 || Math.hypot(p.vx, p.vy) < 260) return;
+    for (const wp of this.boss.weakpoints()) {
+      if (overlap(p.box, wp)) { if (this.boss.hit(this, wp)) { this.emit('bossHit'); this.fx.addShake(3); } return; }
     }
   }
 
   // ---------- hazards / triggers ----------
   checkTriggers() {
     const p = this.player, b = p.box;
+    const ib = { x: b.x + 4, y: b.y + 4, w: b.w - 8, h: b.h - 6 };
+    let dead = ib.y > this.pxH + 60;
     if (!this.settings.invincible) {
-      const ib = { x: b.x + 4, y: b.y + 4, w: b.w - 8, h: b.h - 6 };
-      let dead = ib.y > this.pxH + 60;
+      if (!dead && this.surgeY != null && ib.y + ib.h > this.surgeY) dead = true;
       for (let ty = Math.floor(ib.y / TILE); !dead && ty <= Math.floor((ib.y + ib.h) / TILE); ty++)
         for (let tx = Math.floor(ib.x / TILE); tx <= Math.floor((ib.x + ib.w) / TILE); tx++) {
           const t = this.tileAt(tx, ty);
           if (isHazardTile(t)) {
-            // thorns are drawn in the lower half of their tile
-            const hz = { x: tx * TILE + 3, y: ty * TILE + (t === T.THORN ? 14 : 8), w: TILE - 6, h: TILE - (t === T.THORN ? 14 : 8) };
+            const top = t === T.THORN ? 14 : t === T.CHAR ? 0 : 8;
+            const hz = { x: tx * TILE + 3, y: ty * TILE + top, w: TILE - 6, h: TILE - top };
             if (overlap(ib, hz)) { dead = true; break; }
           }
         }
-      if (!dead) for (const s of this.snails) {
-        const r = this.effRect(s);
+      if (!dead) for (const bl of this.blades) if (overlap(ib, bl.rect)) { dead = true; break; }
+      if (!dead) for (const pr of this.projectiles) if (!pr.dead && overlap(ib, pr.rect)) { dead = true; break; }
+      if (!dead) for (const e of [...this.snails, ...this.hares, ...this.chargers, ...this.beetles, ...this.spiders, ...this.cherubs, ...this.mites, ...this.moths]) {
+        if (!e.alive) continue;
+        const r = this.effRect(e);
         if (!overlap(ib, r)) continue;
-        const onTop = b.y + b.h <= r.y + 12 && p.vy >= 0;   // standing on the shell is safe
-        if (!onTop) { dead = true; break; }
+        const onTop = b.y + b.h <= r.y + 14 && p.vy >= 0;
+        if (onTop) continue;
+        if (p.burstTimer > 0 && Math.hypot(p.vx, p.vy) > 260) { if (!(e instanceof Snail)) this.killEnemy(e); continue; }
+        if (e instanceof Moth && e.dim) continue;
+        dead = true; break;
       }
-      if (dead && p.state !== 'dead') { p.die(); return; }
     }
+    if (dead && p.state !== 'dead') { p.die(); return; }
+    if (p.vy >= 0) for (const bo of this.bouncers) {
+      const r = this.effRect(bo);
+      if (b.x < r.x + r.w && b.x + b.w > r.x && b.y + b.h >= r.y - 4 && b.y + b.h <= r.y + r.h + 6) {
+        p.bounce(); bo.squish = 1; this.emit('bounce');
+        this.fx.burst(r.x + r.w / 2, r.y, 14, { color: '#8f3f7a', speed: 160, grav: 220, angle: -Math.PI / 2, spread: 1.6 });
+        break;
+      }
+    }
+    for (const s of this.seals) if (!s.taken && overlap(b, this.effRect(s))) { s.taken = true; this.sealsTaken++; this.emit('seal'); this.fx.burst(s.x + 10, s.y + 10, 16, { color: '#ffd24a', speed: 160, grav: 40, size: 3 }); }
+    for (const v of this.vials) if (!v.taken && overlap(b, this.effRect(v))) { v.taken = true; this.vialTaken = true; this.emit('vial'); this.fx.burst(v.x + 9, v.y + 13, 20, { color: '#8f3f7a', speed: 150, grav: 30, size: 3 }); }
     for (const c of this.checkpoints) if (!c.active && overlap(b, c)) {
       for (const o of this.checkpoints) o.active = false;
-      c.active = true; this.checkpoint = c; this.emit('checkpoint'); this.fx.burst(c.x + 24, c.y + 16, 14, { color: '#d9a82b', speed: 120, grav: 60 });
+      c.active = true; c.ribbon = 1; this.checkpoint = c; this.emit('checkpoint');
+      this.fx.burst(c.x + 24, c.y + 16, 14, { color: '#d9a82b', speed: 120, grav: 60 });
     }
-    if (overlap(b, this.exit) && !this.completed) { this.completed = true; this.emit('exit'); }
+    if (!this.completed && !this.locked && overlap(b, this.exit)) { this.completed = true; this.emit('exit'); }
     this.activeNote = null;
     for (const n of this.notes) if (Math.hypot(n.x - p.x, n.y - p.y) < n.r) { this.activeNote = n; break; }
   }
 
   // ---------- lifecycle ----------
   resetDynamic() {
-    this.fold.reset(); this.ink.clearDynamic(); this.wantUnfold = false;
+    this.fold.reset(); this.ink.clearDynamic(); this.wantUnfold = false; this.foldBurn = 0;
     for (const o of this.plats) o.reset();
     for (const s of this.snails) s.reset();
+    for (const s of this.hares) s.reset();
+    for (const s of this.chargers) s.reset();
+    for (const s of this.beetles) s.reset();
+    for (const s of this.spiders) s.reset();
+    for (const s of this.cherubs) s.reset();
+    for (const s of this.mites) s.reset();
+    for (const s of this.moths) s.reset();
+    for (const b of this.blades) b.reset();
+    for (const b of this.bouncers) b.reset();
+    for (const b of this.bells) b.reset();
+    this.projectiles.length = 0; this.winds.length = 0;
+    if (this.surge) { this.surgeY = this.pxH + 120; this.surgeT = 0; }
+    if (this.boss && this.boss.kind !== 'wraith') this.boss.reset();
   }
   respawn() {
     this.resetDynamic();
@@ -282,11 +423,48 @@ export class World {
     this.deaths++;
     this.emit('respawn');
   }
+  useCheckpoint(c) { this.checkpoint = c; }
+
+  updateSurge(dt) {
+    if (!this.surge) return;
+    this.surgeT += dt;
+    if (this.surgeT < (this.surge.delay ?? 0)) return;
+    this.surgeY -= (this.surge.speed ?? 26) * dt;
+    if (this.surgeY < -120) this.surgeY = -120;
+  }
+  carryPlayer() {
+    const p = this.player;
+    if (p.state === 'dive') return;
+    for (const o of this.plats) {
+      const r = this.effRect(o), d = o.delta;
+      if (!d.x && !d.y) continue;
+      const feet = p.y + HH;
+      if (p.x + HW > r.x && p.x - HW < r.x + r.w && Math.abs(feet - r.y) <= 6 && p.vy >= 0) { p.x += d.x; p.y += d.y; }
+    }
+  }
+  applyRegions(dt) {
+    const p = this.player;
+    if (p.state === 'dive' || p.state === 'dead') return;
+    for (const r of this.regions) {
+      if (r.type !== 'wind' && r.type !== 'updraft') continue;
+      const b = { x: (r.x || 0) * TILE, y: (r.y || 0) * TILE, w: (r.w || this.w) * TILE, h: (r.h || this.h) * TILE };
+      if (!overlap(p.box, b)) continue;
+      if (r.type === 'updraft') p.vy -= (r.force ?? 1200) * dt;
+      else { p.vx += (r.ax ?? 600) * dt; p.vy += (r.ay ?? 0) * dt; }
+    }
+    for (const wd of this.winds) {
+      wd.life -= dt;
+      if (!overlap(p.box, wd)) continue;
+      p.vx += wd.ax * dt; p.vy += wd.ay * dt;
+      if (Math.random() < 0.12) this.fx.burst(p.x, p.y, 1, { color: '#cfe3ff', speed: 30, size: 2, grav: 0, life: 0.4 });
+    }
+    this.winds = this.winds.filter((wd) => wd.life > 0);
+  }
 
   update(dt, input) {
     this.time += dt;
     const f = this.fold, p = this.player;
-    if (input.pressed('jump')) p.buffer = PHYS.BUFFER;       // keep buffering through fold freeze-frames
+    if (input.pressed('jump')) p.buffer = PHYS.BUFFER;
     this.peek = input.down('peek');
     if (!this.completed && p.state !== 'dead') {
       if (this.settings.foldMode === 'hold') {
@@ -297,13 +475,37 @@ export class World {
     }
     const ev = f.update(dt);
     if (ev) this.handleFoldEvent(ev);
-    if (f.state === 'anticipate') return;                     // 60ms tactile freeze
-    p.update(dt, input);
-    for (const g of this.gates) g.update(dt);
-    for (const s of this.snails) {
-      if (this.isLifted(s)) s.update((x, y) => this.rawSolidAtPx(x, y), dt);
-      else s.update((x, y) => this.solidAtPx(x, y), dt);
+
+    if (this.def.singe && f.state === 'folded') {
+      this.foldBurn += dt;
+      if (!this.singeWarned && this.foldBurn > FOLD.SINGE_TIME - FOLD.SINGE_WARN) { this.singeWarned = true; this.emit('singeWarn'); }
+      if (this.foldBurn >= FOLD.SINGE_TIME) { this.emit('singeBurn'); this.foldBurn = 0; this.singeWarned = false; this.toggleFold(); }
     }
+
+    if (f.state === 'anticipate') { this.fx.update(dt); this.updateSurge(dt); return; }
+    for (const o of this.plats) o.update(dt, this.time);
+    this.carryPlayer();
+    p.update(dt, input);
+    this.applyRegions(dt);
+    for (const g of this.gates) g.update(dt);
+    for (const t of this.threads) if (t.cut) t.fall = Math.min(1, t.fall + dt * 2);
+    for (const b of this.blades) b.update(dt, this.time);
+    for (const b of this.bouncers) b.update(dt);
+    for (const b of this.bells) b.update(dt);
+    for (const c of this.checkpoints) c.ribbon = Math.max(0, c.ribbon - dt * 0.5);
+
+    for (const e of [...this.snails, ...this.hares, ...this.chargers, ...this.beetles, ...this.spiders, ...this.cherubs, ...this.mites, ...this.moths]) {
+      if (!e.alive) continue;
+      e.update(this, dt);
+    }
+    for (const pr of this.projectiles) pr.update(this, dt);
+    this.projectiles = this.projectiles.filter((pr) => !pr.dead);
+
+    this.ink.clearBoss();
+    if (this.boss) this.boss.update(this, dt);
+    this.tryBossHitFromBurst();
+    if (this.boss && this.boss.defeated && this.locked) { this.locked = false; this.bossDown = true; this.emit('unlock'); }
+    this.updateSurge(dt);
     this.ink.update(dt);
     this.fx.update(dt);
     if (p.state !== 'dead') this.checkTriggers();

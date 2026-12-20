@@ -1,7 +1,7 @@
 {
   "name": "rubric-the-unbound-folio",
-  "version": "0.2.0",
-  "description": "RUBRIC: The Unbound Folio - a kinetic ink-and-paper platformer (AI Relay Race, Stage 2 foundation)",
+  "version": "1.0.0",
+  "description": "RUBRIC: The Unbound Folio — a complete kinetic ink-and-paper platformer (AI Relay Race, Stage 3)",
   "type": "module",
   "private": true,
   "scripts": {
@@ -11,5 +11,7 @@
     "ascii": "node tools/ascii.js",
     "build": "node tools/bundle.js"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }
