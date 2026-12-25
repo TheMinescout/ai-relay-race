@@ -19,8 +19,9 @@ export const T = {
   PAPER: 8,      // the lifted half of a folded page (runtime only)
   UNDERS: 9,     // palimpsest under-script: intangible until the page is folded
   CHAR: 10,      // charred, burning parchment (solid + lethal)
+  CRUMBLE: 11,   // strikethrough ink: shakes 0.6s on contact, falls, re-inks after 3s
 };
-export const isSolidTile = (t) => t === 1 || t === 2 || t === 6 || t === 7 || t === 8 || t === 10;
+export const isSolidTile = (t) => t === 1 || t === 2 || t === 6 || t === 7 || t === 8 || t === 10 || t === 11;
 export const isHazardTile = (t) => t === 4 || t === 5 || t === 10;
 export const isInkTile = (t) => t === 6;
 
@@ -43,7 +44,7 @@ export const PHYS = {
   DIVE_SPEED: 280 * 1.6, DIVE_ACCEL: 4200, BURST: 280 * 1.85, GOLD_MULT: 1.4,
   BURST_FLOAT: 0.14, DIVE_LOCK: 0.10,
   // Nib / pogo
-  NIB_TIME: 0.12, NIB_CD: 0.26, NIB_REACH: 28, POGO_V: JUMP_V * Math.sqrt(0.85),
+  NIB_TIME: 0.20, NIB_CD: 0.18, NIB_REACH: 52, POGO_V: JUMP_V * Math.sqrt(0.85),
   // Blot
   BLOT_R: 40, SLAM_V: 880, PIPS: 3, PIPS_ASSIST: 5, PIP_REFILL_GROUND: 0.15,
   // Crease vault: 1.4x jump height

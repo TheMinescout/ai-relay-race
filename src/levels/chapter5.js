@@ -60,6 +60,8 @@ function overdrive() {
   s.start(2, 15); s.exit(29, 15); s.note(3, 15); s.check(22, 15);
   s.seal(15, 8); s.vial(26, 13);
   s.enemy('S', 11, 11); s.enemy('D', 24, 13);
+  s.entities.push({ type: 'thread', x: 26, y: 11, len: 3, target: 'overdrive-gate' });
+  s.entities.push({ type: 'gate', id: 'overdrive-gate', x: 28, y: 13, w: 1, h: 3 });
   s.addDeco({ type: 'star', x: 16, y: 4 });
   return s.def(M('5-4', 'Gold-Leaf Overdrive', 'Speed is a kind of prayer.',
     { note: { text: 'Dive the black pools, burst along the gold, and keep your momentum. The seals up here are for the bold.', who: 'Sir Cochlea' } }));

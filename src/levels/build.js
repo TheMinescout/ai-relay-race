@@ -24,6 +24,8 @@ export class Spread {
   wet(x, y, w, h = 1) { return this.fill(x, y, w, h, '~'); }
   under(x, y, w, h = 1) { return this.fill(x, y, w, h, 'U'); }
   char(x, y, w, h = 1) { return this.fill(x, y, w, h, 'X'); }
+  crumble(x, y, w) { return this.fill(x, y, w, 1, 's'); }
+  blight(x, y, w, h) { return this.region({ type: 'blight', x, y, w, h }); }
   start(x, y = 15) { return this.set(x, y, 'P'); }
   exit(x, y = 15) { return this.set(x, y, 'E'); }
   check(x, y = 15) { return this.set(x, y, 'C'); }

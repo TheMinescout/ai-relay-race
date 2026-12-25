@@ -11,7 +11,7 @@ test('every spread is bot-completable', async (t) => {
   for (const ch of CHAPTERS) {
     for (const def of ch.spreads) {
       await t.test(`${def.id} ${def.title}`, () => {
-        const world = new World(def, { abilities: def.abilities, settings: { invincible: true } });
+        const world = new World(def, { abilities: def.abilities, settings: { invincible: true }, seed: 20241225 });
         const input = new ScriptedInput();
         const bot = new Bot(world, { jumpHold: 0.22, jumpCd: 0.34 });
         let tSec = 0;

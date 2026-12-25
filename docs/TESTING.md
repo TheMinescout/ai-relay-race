@@ -69,6 +69,10 @@ Browser verification (Chrome, 1920×1080, headless via CDP):
 
 It is not a speedrunner and it does not collect everything. Its job is to prove that a route exists under the real collision, fold, and ink rules. The test enables `invincible` so a stray enemy does not turn a geometry check into a combat check; pit death remains unconditional.
 
+## Temporary playtest build
+
+`npm start` also exposes `/api/save` and `/api/playtest`, storing `save.json`, `playtest.json`, `playtest.md` and `playtest.csv` in `~/.rubric-folio/` (override with `RUBRIC_DATA_DIR`). The Folio shows the running playtest table; **Finish & export report** writes the final files. `npm run smoke` covers boot → prologue → skip → play → pause/resume against a throwaway server.
+
 ## Browser/CDP procedure
 
 The shipped tests are headless and do not need a browser. The browser checks used a Chrome instance with remote debugging:
@@ -113,7 +117,7 @@ The bundler wraps every module in a function scope and links them through `__req
 Use this when a human can play:
 
 - [ ] Title: Continue disabled on a fresh save; New Game needs a second press; Chapters/Settings/Controls/Credits open and close.
-- [ ] 1-1: run, jump, variable jump height, skid, HUD hint, note peek (hold G).
+- [ ] 1-1: run, jump, variable jump height, skid, HUD hint, note toggle (tap G).
 - [ ] 1-2: dive into the black letter, swim, burst out.
 - [ ] 1-3: fold the right page onto the left to cross the chasm.
 - [ ] 1-4: pogo a snail shell to climb.

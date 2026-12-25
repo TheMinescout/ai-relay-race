@@ -162,8 +162,8 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;padding:1px 5px;margi
 .vial-ico{width:8px;height:13px;border-radius:2px 2px 3px 3px;background:linear-gradient(180deg,#e9d9a8 30%,#8f3f7a 31%);border:1px solid #4a3520;display:inline-block}
 .clock-ico{width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(244,232,196,.7);display:inline-block;position:relative}
 .clock-ico::after{content:"";position:absolute;left:50%;top:18%;width:1px;height:38%;background:rgba(244,232,196,.8);transform-origin:bottom}
-#hud-boss{position:absolute;left:50%;top:clamp(44px,7vh,66px);transform:translateX(-50%);width:min(420px,62%);text-align:center}
-#boss-name{font-variant:small-caps;letter-spacing:.16em;font-size:clamp(10px,1.4vh,13px);color:#ffd9a0;text-shadow:0 1px 3px #000;margin-bottom:4px}
+#hud-boss{position:absolute;left:50%;top:clamp(62px,9.5vh,92px);transform:translateX(-50%);width:min(420px,62%);text-align:center;padding:6px 14px 8px;background:rgba(18,11,6,.62);border:1px solid rgba(240,198,78,.28);border-radius:4px}
+#boss-name{position:relative;z-index:2;font-variant:small-caps;letter-spacing:.16em;font-size:clamp(10px,1.4vh,13px);color:#ffd9a0;text-shadow:0 1px 3px #000;margin-bottom:6px;line-height:1.3}
 #boss-bar{position:relative;height:9px;border:1px solid rgba(240,198,78,.55);background:rgba(20,10,6,.65);border-radius:2px;overflow:hidden}
 #boss-fill{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e63222,#ff9a3c,#f0c64e);transition:width .2s}
 #boss-segs{position:absolute;inset:0;display:flex;justify-content:space-evenly}
@@ -173,12 +173,43 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;padding:1px 5px;margi
 .pip.spent{background:rgba(30,18,10,.5);border-color:rgba(244,232,196,.18);box-shadow:none;transform:scale(.82);opacity:.5}
 #hud-hint{position:absolute;left:50%;bottom:clamp(84px,17vh,140px);transform:translateX(-50%);max-width:min(620px,80%);padding:7px 14px;background:rgba(18,11,6,.78);border:1px solid rgba(217,168,43,.4);border-radius:3px;color:#f2e2bc;font-size:clamp(11px,1.4vh,13px);font-style:italic;text-align:center;text-shadow:0 1px 2px #000}
 #hud-hint kbd{font-size:.9em}
-#note-box{position:absolute;left:50%;bottom:clamp(70px,14vh,112px);transform:translateX(-50%);width:min(560px,78%);padding:10px 14px 9px;background:linear-gradient(180deg,rgba(244,232,196,.96),rgba(226,205,156,.94));color:#2a1b10;border:1px solid #a98a4e;border-radius:3px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+#note-box{position:absolute;left:clamp(12px,2vw,26px);top:clamp(86px,13vh,122px);width:min(430px,46%);padding:10px 14px 9px;background:linear-gradient(180deg,rgba(244,232,196,.96),rgba(226,205,156,.94));color:#2a1b10;border:1px solid #a98a4e;border-radius:3px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
 #note-who{font-variant:small-caps;letter-spacing:.14em;color:#7a2a1e;font-size:10.5px;margin-bottom:2px}
 #note-text{font-style:italic;font-size:clamp(12px,1.55vh,14.5px);line-height:1.4}
 .note-key{text-align:right;font-size:9.5px;color:#6a4c2e;margin-top:3px;font-variant:small-caps;letter-spacing:.08em}
 #hud-controls{position:absolute;right:clamp(10px,2vw,22px);bottom:clamp(10px,2vh,20px);color:rgba(244,232,196,.45);font-size:clamp(8.5px,1.1vh,10.5px);text-align:right;text-shadow:0 1px 2px #000}
 #hud-controls kbd{font-size:.9em;background:rgba(244,232,196,.12);border-color:rgba(244,232,196,.25);color:#f2e2bc}
+.letterbox{position:absolute;left:0;right:0;height:11%;z-index:44;background:#0d0805;pointer-events:none;transition:height .45s ease}
+#letterbox-top{top:0}#letterbox-bottom{bottom:0}
+.letterbox.hidden{display:block;height:0}
+#cutscene-box{position:absolute;left:50%;bottom:10.5%;transform:translateX(-50%);width:min(640px,84%);z-index:45;padding:12px 18px 10px;background:linear-gradient(180deg,rgba(28,18,10,.96),rgba(16,10,6,.96));border:1px solid rgba(217,168,43,.65);border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.55);color:#f2e2bc}
+#cutscene-box.hidden{display:none}
+#cutscene-who{font-variant:small-caps;letter-spacing:.16em;color:#e8c04a;font-size:11px;margin-bottom:4px}
+#cutscene-text{font-style:italic;font-size:clamp(13px,1.9vh,16.5px);line-height:1.45;min-height:2.6em}
+.cutscene-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:10px;letter-spacing:.08em;color:rgba(244,232,196,.55)}
+.cutscene-btns .rubric-btn{padding:2px 10px;font-size:10.5px}
+.remap-grid{display:flex;flex-wrap:wrap;gap:6px}.remap-grid .rubric-btn{flex:1 1 42%;font-size:10.5px;padding:4px 8px}
+
+.scene-replay{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 4px 2px}
+.scene-replay .rubric-btn{font-size:10.5px;padding:3px 9px}
+.gallery-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 4px 2px;text-align:left}
+.gallery-card{background:rgba(244,232,196,.55);border:1px solid #a98a4e;border-radius:3px;padding:8px 10px}
+.gallery-card h4{margin:0 0 4px;font-size:12px;color:#7a2a1e}
+.gallery-card p{margin:0;font-size:11.5px;line-height:1.4;font-style:italic}
+.gallery-card.locked{opacity:.55}
+
+.playtest-panel{margin:12px 4px 4px;padding:10px 12px;background:rgba(244,232,196,.55);border:1px solid #a98a4e;border-radius:3px;text-align:left;color:#2a1b10}
+.pt-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pt-actions{display:flex;flex-wrap:wrap;gap:6px}
+.pt-actions .rubric-btn{font-size:10.5px;padding:3px 9px}
+.pt-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.pt-table th{text-align:left;font-variant:small-caps;letter-spacing:.08em;color:#7a2a1e;border-bottom:1px solid #a98a4e;padding:3px 6px}
+.pt-table td{padding:2px 6px;border-bottom:1px solid rgba(169,138,78,.28)}
+.pt-table .pt-title{max-width:260px}
+.pt-table tfoot td{border-bottom:none;border-top:1px solid #a98a4e;padding-top:4px}
+.pt-empty{opacity:.65;font-style:italic;text-align:center;padding:8px}
+.pt-finished{margin-top:6px;font-size:11px;font-style:italic;opacity:.85}
+.pt-finished code{font-style:normal}
 .toast{position:absolute;z-index:60;left:50%;top:12%;transform:translateX(-50%);padding:9px 18px;border-radius:3px;background:rgba(20,12,7,.92);border:1px solid var(--gold);color:var(--vellum-3);font-variant:small-caps;letter-spacing:.1em;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:toastIn .25s ease both}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
 #fade{position:absolute;inset:0;z-index:55;background:#140d09;opacity:0;pointer-events:none;transition:opacity .38s ease}
@@ -187,6 +218,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;padding:1px 5px;margi
 #stage.turning::after{content:"";position:absolute;inset:0;z-index:50;pointer-events:none;background:linear-gradient(100deg,transparent 0 42%,rgba(255,245,215,.14) 47%,rgba(30,18,10,.75) 50%,rgba(255,245,215,.12) 53%,transparent 58%);animation:pageTurn .62s ease both}
 @keyframes pageTurn{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
 @media (max-width:820px){.settings-grid{grid-template-columns:1fr}.controls-layout{grid-template-columns:1fr}.mechanic-cards{grid-template-columns:1fr}.chapter-grid{grid-template-columns:1fr 1fr}.hud-right{gap:8px}#hud-controls{display:none}.panel{max-height:96%}}
+@media (max-width:720px){#note-box{width:70%;left:6%;}}
 @media (max-width:560px){.chapter-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr 1fr}.title-tagline{display:none}.intro-keys{display:none}.final-stats{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
 body.reduce-motion *{animation-duration:.001ms !important;transition-duration:.001ms !important}
@@ -225,6 +257,18 @@ body.colorblind{--vermilion:#e69f00;--vermilion-deep:#8a5a00;--emerald:#0072b2;-
       </div>
       <div id="hud-controls" class="smallcaps">← → move · <kbd>Space</kbd> jump · <kbd>Shift</kbd> dive · <kbd>X</kbd> nib · <kbd>F</kbd> fold · <kbd>Q</kbd> pin · <kbd>Esc</kbd> pause</div>
     </div>
+    <div id="letterbox-top" class="letterbox hidden" aria-hidden="true"></div>
+    <div id="letterbox-bottom" class="letterbox hidden" aria-hidden="true"></div>
+    <div id="cutscene-box" class="hidden" role="dialog" aria-label="Cutscene dialogue">
+      <div id="cutscene-who">Sir Cochlea</div>
+      <div id="cutscene-text"></div>
+      <div class="cutscene-foot">
+        <span id="cutscene-hint">Space / X ❯</span>
+        <span class="cutscene-btns">
+          <button type="button" class="rubric-btn small" data-action="cut-skip">Skip ❯❯</button>
+        </span>
+      </div>
+    </div>
     <section id="screen-title" class="screen active" data-screen="title">
       <div class="title-inner">
         <div class="title-flourish" aria-hidden="true">
@@ -254,9 +298,14 @@ body.colorblind{--vermilion:#e69f00;--vermilion-deep:#8a5a00;--emerald:#0072b2;-
     <section id="screen-chapters" class="screen" data-screen="chapters">
       <div class="panel wide parchment">
         <header class="panel-head"><h2>The Folio</h2><p class="sub">Choose a chapter. Seals and vials are kept per spread.</p></header>
+        <div id="playtest-panel" class="playtest-panel"></div>
         <div id="chapter-grid" class="chapter-grid"></div>
+        <div id="scene-replay" class="scene-replay"></div>
+        <div id="gallery-list" class="gallery-list"></div>
         <div class="panel-foot">
           <div id="chapter-totals" class="smallcaps"></div>
+          <button class="rubric-btn small" id="btn-apocrypha" data-action="apocrypha">Apocrypha · 35 seals</button>
+          <button class="rubric-btn small" data-action="replay-opening">Replay the Opening</button>
           <button class="rubric-btn small" data-action="title">Back to Title</button>
         </div>
       </div>
@@ -311,6 +360,10 @@ body.colorblind{--vermilion:#e69f00;--vermilion-deep:#8a5a00;--emerald:#0072b2;-
             <label class="toggle-row"><span>Invincible (assist)</span><input type="checkbox" id="set-invincible" /><i class="wax"></i></label>
             <label class="toggle-row"><span>Show hints</span><input type="checkbox" id="set-hints" /><i class="wax"></i></label>
             <label class="select-row"><span>Fold style</span><select id="set-fold"><option value="toggle">Toggle</option><option value="hold">Hold</option></select></label>
+            <label class="slider-row"><span>Game speed</span><input type="range" id="set-speed" min="0.6" max="1" step="0.05" /><output id="out-speed"></output></label>
+            <label class="toggle-row"><span>Long-lasting imprints (2×)</span><input type="checkbox" id="set-imprint" /><i class="wax"></i></label>
+            <label class="toggle-row"><span>Show fold crease guide</span><input type="checkbox" id="set-crease" /><i class="wax"></i></label>
+            <label class="toggle-row"><span>Playtest log (temporary)</span><input type="checkbox" id="set-playtest" /><i class="wax"></i></label>
           </div>
         </div>
         <div class="panel-foot">
@@ -339,12 +392,23 @@ body.colorblind{--vermilion:#e69f00;--vermilion-deep:#8a5a00;--emerald:#0072b2;-
               <tr><td><kbd>Esc</kbd> / <kbd>P</kbd></td><td>Pause</td></tr>
               <tr><td><kbd>R</kbd></td><td>Return to ribbon</td></tr>
             </table>
+            <h4 style="margin:12px 0 6px">Rebind (gamepad always on)</h4>
+            <div class="remap-grid">
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="jump">Jump · <span id="remap-jump">Space</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="dive">Dive · <span id="remap-dive">Shift</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="nib">Nib · <span id="remap-nib">X</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="blot">Blot · <span id="remap-blot">V</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="fold">Fold · <span id="remap-fold">F</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="pin">Pin · <span id="remap-pin">Q</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="peek">Note · <span id="remap-peek">G</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="pause">Pause · <span id="remap-pause">Esc</span></button>
+            </div>
           </div>
           <div class="mechanic-cards">
             <article><h4>Ink-Dive &amp; Ink-Burst</h4><p>Hold <b>Dive</b> in wet ink to swim. Release to burst out with momentum — chain bursts across gaps. Gold leaf multiplies the burst.</p></article>
             <article><h4>Split-Nib Strike &amp; Pogo</h4><p><b>Nib</b> cuts threads, rings bells, snips projectiles and stuns enemies. Strike downward to pogo off shells, thorns and hazards.</p></article>
             <article><h4>Blot-Drop</h4><p>In the air, <b>Blot</b> slams down and splashes ink; on the ground or a wall it leaves a clinging blot. Three pips, refilled by dry ground or ink.</p></article>
-            <article><h4>Page-Fold</h4><p><b>Fold</b> lifts one half of the spread and mirrors it across the crease. A wall becomes a road. Jump as the fold snaps for a Crease-Vault.</p></article>
+            <article><h4>Page-Fold</h4><p><b>Fold</b> lifts one half of the spread and mirrors it across the crease. A wall becomes a road. Jump as the fold snaps for a Crease-Vault.</p><p class="fold-read">The gold crease always points the way the far page will travel — chevrons and the bold arrow mark its landing. Hold <b>H</b> to ghost the exact tiles it will bring to your side.</p></article>
             <article><h4>Wet-Ink Blotting</h4><p>Unfold while touching wet ink to leave a mirrored imprint on the bare half. Imprints are temporary platforms.</p></article>
             <article><h4>Wax Pins</h4><p>While folded, press <b>Pin</b> near a lifted plank to glue it to your side. Press again to recall it. Later chapters grant two pins.</p></article>
           </div>
@@ -453,7 +517,8 @@ class AudioEngine {
     this.master.gain.value = this.settings.mute ? 0 : this.settings.master;
     this.master.connect(this.ctx.destination);
     this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = this.settings.music;
-    this.musicGain.connect(this.master);
+    this.musicFilter = this.ctx.createBiquadFilter(); this.musicFilter.type = 'lowpass'; this.musicFilter.frequency.value = 16000; this.musicFilter.Q.value = 0.7;
+    this.musicGain.connect(this.musicFilter); this.musicFilter.connect(this.master);
     this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = this.settings.sfx;
     this.sfxGain.connect(this.master);
     const len = this.ctx.sampleRate;
@@ -474,6 +539,15 @@ class AudioEngine {
     this.sfxGain.gain.setTargetAtTime(this.settings.sfx, t, 0.05);
   }
   duck(on) { this.ducked = on; this.apply({}); }
+
+  /** Adaptive GDD filter: paper-muted when folded, submerged-shimmer when diving. */
+  setFilter(mode) {
+    if (!this.musicFilter) return;
+    const f = mode === 'folded' ? 750 : mode === 'dive' ? 950 : 16000;
+    if (this._filterMode === mode) return;
+    this._filterMode = mode;
+    this.musicFilter.frequency.setTargetAtTime(f, this.ctx.currentTime, 0.18);
+  }
 
   tone(freq, dur, o = {}) {
     if (!this.ctx) return;
@@ -549,6 +623,9 @@ class AudioEngine {
       case 'scrape': this.noise(0.3, { freq: 2400, to: 600, gain: 0.05, q: 1.6 }); break;
       case 'roar': this.tone(90, 0.5, { to: 55, type: 'sawtooth', gain: 0.07, filter: 400 }); this.noise(0.4, { freq: 300, gain: 0.06 }); break;
       case 'quill': this.noise(0.18, { freq: 1800, to: 700, gain: 0.05 }); break;
+      case 'chirp': this.tone(1180, 0.09, { to: 1560, type: 'sine', gain: 0.07 }); this.tone(1560, 0.1, { to: 1180, type: 'sine', gain: 0.06, delay: 0.1 }); break;
+      case 'crumbleWarn': this.noise(0.14, { freq: 500, gain: 0.07 }); break;
+      case 'crumble': this.noise(0.3, { freq: 300, type: 'lowpass', gain: 0.14 }); this.tone(90, 0.22, { to: 45, type: 'sine', gain: 0.12 }); break;
       case 'ui': this.tone(620, 0.05, { type: 'triangle', gain: 0.04 }); break;
       case 'page': this.noise(0.55, { freq: 500, to: 1600, gain: 0.06, q: 0.9 }); break;
       case 'singeWarn': this.tone(220, 0.12, { type: 'square', gain: 0.04 }); break;
@@ -628,8 +705,9 @@ const T = {
   PAPER: 8,      // the lifted half of a folded page (runtime only)
   UNDERS: 9,     // palimpsest under-script: intangible until the page is folded
   CHAR: 10,      // charred, burning parchment (solid + lethal)
+  CRUMBLE: 11,   // strikethrough ink: shakes 0.6s on contact, falls, re-inks after 3s
 };
-const isSolidTile = (t) => t === 1 || t === 2 || t === 6 || t === 7 || t === 8 || t === 10;
+const isSolidTile = (t) => t === 1 || t === 2 || t === 6 || t === 7 || t === 8 || t === 10 || t === 11;
 const isHazardTile = (t) => t === 4 || t === 5 || t === 10;
 const isInkTile = (t) => t === 6;
 
@@ -652,7 +730,7 @@ const PHYS = {
   DIVE_SPEED: 280 * 1.6, DIVE_ACCEL: 4200, BURST: 280 * 1.85, GOLD_MULT: 1.4,
   BURST_FLOAT: 0.14, DIVE_LOCK: 0.10,
   // Nib / pogo
-  NIB_TIME: 0.12, NIB_CD: 0.26, NIB_REACH: 28, POGO_V: JUMP_V * Math.sqrt(0.85),
+  NIB_TIME: 0.20, NIB_CD: 0.18, NIB_REACH: 52, POGO_V: JUMP_V * Math.sqrt(0.85),
   // Blot
   BLOT_R: 40, SLAM_V: 880, PIPS: 3, PIPS_ASSIST: 5, PIP_REFILL_GROUND: 0.15,
   // Crease vault: 1.4x jump height
@@ -748,28 +826,58 @@ __mods["src/core/input.js"] = function (__exports, __require) {
 // pressed()/released() are true for exactly ONE simulation step (the first step after the event),
 // even when several fixed steps run inside one display frame.
 
-const ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'dive', 'nib', 'blot', 'fold', 'pin', 'peek', 'pause', 'restart', 'confirm', 'debug'];
+const ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'dive', 'nib', 'blot', 'fold', 'pin', 'peek', 'preview', 'pause', 'restart', 'confirm', 'debug'];
 
 const DEFAULT_BINDINGS = {
   left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
   jump: ['Space', 'KeyZ', 'KeyK'], dive: ['ShiftLeft', 'ShiftRight', 'KeyC', 'KeyL'],
-  nib: ['KeyX', 'KeyJ'], blot: ['KeyV', 'KeyI'], fold: ['KeyF', 'KeyE'], pin: ['KeyQ', 'KeyU'], peek: ['KeyG'],
+  nib: ['KeyX', 'KeyJ'], blot: ['KeyV', 'KeyI'], fold: ['KeyF', 'KeyE'], pin: ['KeyQ', 'KeyU'], peek: ['KeyG'], preview: ['KeyH'],
   pause: ['Escape', 'KeyP'], restart: ['KeyR'], confirm: ['Enter', 'Space'], debug: ['F1', 'Backquote'],
 };
 
+const GP_BUTTONS = { 0: 'jump', 1: 'dive', 2: 'nib', 3: 'blot', 4: 'fold', 5: 'pin', 6: 'peek', 8: 'restart', 9: 'pause' };
+
 class Input {
   constructor(bindings = DEFAULT_BINDINGS) {
-    this.bindings = bindings;
-    this.codeToActions = new Map();
-    for (const [a, codes] of Object.entries(bindings)) for (const c of codes) {
-      if (!this.codeToActions.has(c)) this.codeToActions.set(c, []);
-      this.codeToActions.get(c).push(a);
-    }
+    this.bindings = { ...bindings };
     this.heldCodes = new Set();
     this.heldActions = new Map();
     this.pendingPress = new Set(); this.pendingRelease = new Set();
     this._pressed = new Set(); this._released = new Set();
     this.anyKey = false;
+    this.gpHeld = new Set();
+    this.rebuildMap();
+  }
+  rebuildMap() {
+    this.codeToActions = new Map();
+    for (const [a, codes] of Object.entries(this.bindings)) for (const c of codes) {
+      if (!this.codeToActions.has(c)) this.codeToActions.set(c, []);
+      this.codeToActions.get(c).push(a);
+    }
+  }
+  setBinding(action, codes) {
+    this.bindings[action] = [...codes];
+    this.rebuildMap();
+  }
+  /** Poll the first connected gamepad (standard mapping). Call once per rAF. */
+  pollGamepad() {
+    const pads = globalThis.navigator?.getGamepads?.() || [];
+    const gp = [...pads].find(Boolean);
+    const next = new Set();
+    if (gp) {
+      for (const [i, a] of Object.entries(GP_BUTTONS)) if (gp.buttons[Number(i)]?.pressed) next.add(a);
+      const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+      if (ax < -0.45) next.add('left'); else if (ax > 0.45) next.add('right');
+      if (ay < -0.45) next.add('up'); else if (ay > 0.45) next.add('down');
+      if (gp.buttons[14]?.pressed) next.add('left');
+      if (gp.buttons[15]?.pressed) next.add('right');
+      if (gp.buttons[12]?.pressed) next.add('up');
+      if (gp.buttons[13]?.pressed) next.add('down');
+      if (next.size) this.anyKey = true;
+    }
+    for (const a of next) if (!this.gpHeld.has(a)) this.pendingPress.add(a);
+    for (const a of this.gpHeld) if (!next.has(a)) this.pendingRelease.add(a);
+    this.gpHeld = next;
   }
   attach(target = window) {
     const kd = (e) => {
@@ -792,7 +900,7 @@ class Input {
     const blur = () => { this.heldCodes.clear(); this.heldActions.clear(); };
     target.addEventListener('keydown', kd); target.addEventListener('keyup', ku); target.addEventListener('blur', blur);
   }
-  down(a) { return (this.heldActions.get(a) || 0) > 0; }
+  down(a) { return (this.heldActions.get(a) || 0) > 0 || this.gpHeld.has(a); }
   pressed(a) { return this._pressed.has(a); }
   released(a) { return this._released.has(a); }
   latch() { this._pressed = this.pendingPress; this._released = this.pendingRelease; this.pendingPress = new Set(); this.pendingRelease = new Set(); }
@@ -817,9 +925,29 @@ __exports["DEFAULT_BINDINGS"] = DEFAULT_BINDINGS;
 __exports["Input"] = Input;
 __exports["ScriptedInput"] = ScriptedInput;
 };
+__mods["src/core/rng.js"] = function (__exports, __require) {
+// Deterministic gameplay RNG (mulberry32). Seeded per-World when ctx.seed is
+// given so bot completability runs are reproducible instead of flaky.
+// Visual-only randomness (particles, audio noise, shake) keeps Math.random.
+let state = 0x9e3779b9;
+function seedRand(seed) {
+  state = (seed >>> 0) || 0x9e3779b9;
+}
+function rand() {
+  state = (state + 0x6d2b79f5) >>> 0;
+  let t = state;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+__exports["seedRand"] = seedRand;
+__exports["rand"] = rand;
+};
 __mods["src/entities/bosses.js"] = function (__exports, __require) {
 // Chapter climax encounters. Each boss owns its own readable attack loop and exposes weakpoints the
 // player breaks with Nib-Bounces / Ink-Bursts. The renderer reads public fields, so bosses stay render-agnostic.
+const { rand } = __require("src/core/rng.js");
 const { TILE } = __require("src/core/config.js");
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -833,7 +961,7 @@ class Chimera {
       { x: 27.8 * TILE, y: 4.0 * TILE, hp: 3, max: 3, side: 1, fireT: 2.6, hurtT: 0, roar: 0, dead: false, kind: 'serpent' },
     ];
   }
-  reset() { this.t = 0; this.defeated = false; for (const h of this.heads) { h.hp = h.max; h.hurtT = 0; h.dead = false; h.fireT = 1.8 + Math.random(); } }
+  reset() { this.t = 0; this.defeated = false; for (const h of this.heads) { h.hp = h.max; h.hurtT = 0; h.dead = false; h.fireT = 1.8 + rand(); } }
   update(world, dt) {
     this.t += dt; this.intro = Math.max(0, this.intro - dt);
     const p = world.player;
@@ -939,8 +1067,8 @@ class Wraith {
     if (this.state === 'tele') {
       this.alpha = Math.max(0, 1 - this.stateT / 0.5);
       if (this.stateT >= 0.5) {
-        this.x = Math.max(4 * TILE, Math.min(world.pxW - 4 * TILE, p.x + (Math.random() - 0.5) * 420));
-        this.y = Math.max(3 * TILE, Math.min(world.pxH * 0.7, p.y - (120 + Math.random() * 80)));
+        this.x = Math.max(4 * TILE, Math.min(world.pxW - 4 * TILE, p.x + (rand() - 0.5) * 420));
+        this.y = Math.max(3 * TILE, Math.min(world.pxH * 0.7, p.y - (120 + rand() * 80)));
         this.state = 'float'; this.alpha = 1; this.stateT = 0;
       }
     } else {
@@ -972,7 +1100,7 @@ class Wraith {
       this.phase++;
       if (this.phase >= this.maxPhase) {
         this.defeated = true; world.emit('bossDown');
-        for (let i = 0; i < 6; i++) world.fx.burst(this.x + (Math.random() - 0.5) * 80, this.y + (Math.random() - 0.5) * 80, 30, { color: '#e63222', speed: 260, size: 5, life: 1.3 });
+        for (let i = 0; i < 6; i++) world.fx.burst(this.x + (rand() - 0.5) * 80, this.y + (rand() - 0.5) * 80, 30, { color: '#e63222', speed: 260, size: 5, life: 1.3 });
       } else {
         this.hp = this.maxHp; this.hurtT = 1.4;
         world.onWraithPhase(this.phase);
@@ -1007,7 +1135,7 @@ class CinderSwarm {
     this.spawnT -= dt;
     if (this.spawnT <= 0 && !this.defeated) {
       this.spawnT = Math.max(0.7, 1.5 - this.anchors.filter((a) => a.lit).length * 0.1);
-      world.spawnProjectile({ kind: 'ember', x: 3 * TILE + Math.random() * (world.pxW - 6 * TILE), y: -20, vx: (Math.random() - 0.5) * 40, vy: 60, color: '#ff6a1e', w: 18, h: 18, life: 9 });
+      world.spawnProjectile({ kind: 'ember', x: 3 * TILE + rand() * (world.pxW - 6 * TILE), y: -20, vx: (rand() - 0.5) * 40, vy: 60, color: '#ff6a1e', w: 18, h: 18, life: 9 });
     }
     if (!this.defeated && this.anchors.every((a) => a.lit)) {
       this.defeated = true; world.emit('bossDown');
@@ -1028,6 +1156,7 @@ __mods["src/entities/entities.js"] = function (__exports, __require) {
 // Plain-data entities. Each knows how to reset itself; behaviour that needs the world is in update(world, dt).
 // `side` is the crease side an object lives on (0/1). While the page is folded, objects on the lifted side
 // are interacted with at their MIRRORED position (see World.effRect).
+const { rand } = __require("src/core/rng.js");
 const { TILE, PHYS } = __require("src/core/config.js");
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1037,7 +1166,7 @@ class Enemy {
     this.w = w; this.h = h;
     this.x = tx * TILE + (TILE - w) / 2;
     this.y = fly ? ty * TILE + (TILE - h) / 2 : (ty + 1) * TILE - h;
-    this.alive = true; this.hurtT = 0; this.t = Math.random() * 3;
+    this.alive = true; this.hurtT = 0; this.t = rand() * 3;
     this.home = { x: this.x, y: this.y };
   }
   reset() { this.x = this.home.x; this.y = this.home.y; this.alive = true; this.hurtT = 0; }
@@ -1066,7 +1195,7 @@ class Snail extends Enemy {      // Ink-Snail Lancer: front is lethal, shell top
 class Hare extends Enemy {       // Trumpet Hare: fires musical-note projectiles along a staff line
   constructor(tx, ty) {
     super(tx, ty, 30, 40);
-    this.dir = -1; this.fireT = 1.2 + Math.random(); this.blink = 0;
+    this.dir = -1; this.fireT = 1.2 + rand(); this.blink = 0;
   }
   reset() { super.reset(); this.fireT = 1.2; this.blink = 0; }
   update(world, dt) {
@@ -1143,7 +1272,7 @@ class Spider extends Enemy {     // Compass Spider: walks a tight arc, drawing a
 class Cherub extends Enemy {     // Astrolabe Cherub: puffs rhythmic wind gusts along a channel
   constructor(tx, ty) {
     super(tx, ty, 30, 30, true);
-    this.baseX = this.x; this.baseY = this.y; this.gust = 0; this.gustAdded = false; this.cycle = Math.random() * 3; this.dir = -1;
+    this.baseX = this.x; this.baseY = this.y; this.gust = 0; this.gustAdded = false; this.cycle = rand() * 3; this.dir = -1;
   }
   reset() { super.reset(); this.gust = 0; this.gustAdded = false; this.cycle = 0; }
   update(world, dt) {
@@ -1182,7 +1311,7 @@ class Mite extends Enemy {       // Eraser Mite: eats Blotted Imprints / wet ink
 class Moth extends Enemy {       // Ember Moth: lethal while bright; safe to pogo during the dim cycle
   constructor(tx, ty) {
     super(tx, ty, 26, 20, true);
-    this.baseX = this.x; this.baseY = this.y; this.phase = Math.random() * 6.28;
+    this.baseX = this.x; this.baseY = this.y; this.phase = rand() * 6.28;
   }
   reset() { super.reset(); this.phase = 0; }
   update(world, dt) {
@@ -1216,7 +1345,7 @@ class Bell {                     // Brass Bell: a forward Nib flick rings it
 class Seal {                     // Gold-Leaf Seal collectible
   constructor(tx, ty) {
     this.x = tx * TILE + 6; this.y = ty * TILE + 6; this.w = 20; this.h = 20;
-    this.taken = false; this.bob = Math.random() * 6.28;
+    this.taken = false; this.bob = rand() * 6.28;
   }
   reset() { this.taken = false; }
   get rect() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
@@ -1225,7 +1354,7 @@ class Seal {                     // Gold-Leaf Seal collectible
 class Vial {                     // Pigment Vial collectible
   constructor(tx, ty) {
     this.x = tx * TILE + 7; this.y = ty * TILE + 3; this.w = 18; this.h = 26;
-    this.taken = false; this.bob = Math.random() * 6.28;
+    this.taken = false; this.bob = rand() * 6.28;
   }
   reset() { this.taken = false; }
   get rect() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
@@ -1473,14 +1602,15 @@ class Player {
     if (input.down('up')) this.nibDir = 'up';
     else if (input.down('down') && !this.grounded) this.nibDir = 'down';
     else this.nibDir = 'fwd';
+    // Forward flick carries a step of momentum (applied on connect in World.nibStrike).
     this.world.emit('nib');
   }
   nibRect() {
     const R = P.NIB_REACH;
     switch (this.nibDir) {
-      case 'up': return { x: this.x - 11, y: this.y - HH - R, w: 22, h: R };
-      case 'down': return { x: this.x - HW, y: this.y + HH - 2, w: HW * 2, h: R - 4 };
-      default: return { x: this.facing > 0 ? this.x + HW - 2 : this.x - HW - R + 2, y: this.y - 12, w: R, h: 24 };
+      case 'up': return { x: this.x - 15, y: this.y - HH - R, w: 30, h: R };
+      case 'down': return { x: this.x - HW - 3, y: this.y + HH - 2, w: HW * 2 + 6, h: R - 6 };
+      default: return { x: this.facing > 0 ? this.x + HW - 2 : this.x - HW - R + 2, y: this.y - 17, w: R, h: 34 };
     }
   }
   bounce() {
@@ -1491,6 +1621,7 @@ class Player {
   pogo() {
     this.vy = -P.POGO_V; this.grounded = false; this.coyote = 0; this.jumping = false; this.slam = false;
     this.burstTimer = 0; this.wallLock = 0; this.nibHit = true; this.sx = 0.8; this.sy = 1.25; this.nibT = 0;
+    this.nibCd = 0; // pogo refreshes the nib, enabling pogo → slash → pogo aerial chains
     this.world.fx.burst(this.x, this.y + HH, 8, { color: '#d9a82b', speed: 140, grav: 200, angle: Math.PI / 2, spread: 2 });
   }
 
@@ -1700,6 +1831,97 @@ __exports["findChapterIndex"] = findChapterIndex;
 __exports["spreadCount"] = spreadCount;
 __exports["TOTAL_SEALS"] = TOTAL_SEALS;
 };
+__mods["src/game/playtest.js"] = function (__exports, __require) {
+// Temporary playtest log (this build only): a running per-spread tally of
+// deaths, time, and completion, shown in the Folio and exported as a Markdown
+// table. Persisted in localStorage AND POSTed to /api/playtest, which writes
+// playtest.json / playtest.md / playtest.csv into <personal folder>/.rubric-folio.
+const KEY = 'rubric.unbound.folio.playtest.v1';
+
+const fmtPlay = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}`;
+
+const blank = () => ({ version: 1, startedAt: Date.now(), updatedAt: Date.now(), finishedAt: null, exported: false, entries: {} });
+const apiBase = () => (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) ? '' : null;
+const mem = new Map();
+const store = {
+  get(k) { try { return globalThis.localStorage ? localStorage.getItem(k) : mem.get(k) ?? null; } catch { return mem.get(k) ?? null; } },
+  set(k, v) { try { if (globalThis.localStorage) localStorage.setItem(k, v); else mem.set(k, v); } catch { mem.set(k, v); } },
+  remove(k) { try { if (globalThis.localStorage) localStorage.removeItem(k); else mem.delete(k); } catch { mem.delete(k); } },
+};
+
+function loadPlaytest() {
+  const raw = store.get(KEY);
+  if (!raw) return blank();
+  try { const p = JSON.parse(raw); return { ...blank(), ...p, entries: p.entries && typeof p.entries === 'object' ? p.entries : {} }; }
+  catch { return blank(); }
+}
+
+export async function fetchRemotePlaytest() {
+  if (apiBase() === null || typeof fetch !== 'function') return null;
+  try { const r = await fetch('/api/playtest', { cache: 'no-store' }); if (!r.ok) return null; const d = await r.json(); return d && d.version ? d : null; } catch { return null; }
+}
+
+let pushTimer = null;
+function savePlaytest(pt, immediate = false) {
+  pt.updatedAt = Date.now();
+  store.set(KEY, JSON.stringify(pt));
+  if (apiBase() === null || typeof fetch !== 'function') return;
+  const push = () => fetch('/api/playtest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pt) }).catch(() => {});
+  clearTimeout(pushTimer);
+  if (immediate) push(); else pushTimer = setTimeout(push, 400);
+}
+
+function resetPlaytest() { store.remove(KEY); return blank(); }
+
+/** Record (accumulate) one attempt on a spread. `order` sorts the table. */
+function recordAttempt(pt, { id, title, chapter, order, seconds, deaths, completed }) {
+  if (!pt.entries[id]) pt.entries[id] = { id, title, chapter, order, seconds: 0, deaths: 0, attempts: 0, completed: false, finishedAt: null };
+  const e = pt.entries[id];
+  e.title = title; e.chapter = chapter; e.order = order;
+  e.seconds = (e.seconds || 0) + Math.max(0, seconds || 0);
+  e.deaths = (e.deaths || 0) + Math.max(0, deaths || 0);
+  e.attempts = (e.attempts || 0) + 1;
+  if (completed) { e.completed = true; e.finishedAt = Date.now(); }
+  return e;
+}
+
+function playtestTotals(pt) {
+  const entries = Object.values(pt.entries || {}).sort((a, b) => a.order - b.order);
+  return {
+    entries,
+    levelsDone: entries.filter((e) => e.completed).length,
+    levelsSeen: entries.length,
+    deaths: entries.reduce((n, e) => n + (e.deaths || 0), 0),
+    seconds: entries.reduce((n, e) => n + (e.seconds || 0), 0),
+  };
+}
+
+/** Markdown table for handing to a developer. */
+function playtestMarkdown(pt) {
+  const t = playtestTotals(pt);
+  const lines = [
+    '# RUBRIC — Playtest Report', '',
+    `- Started: ${pt.startedAt ? new Date(pt.startedAt).toISOString() : '—'}`,
+    `- Finished: ${pt.finishedAt ? new Date(pt.finishedAt).toISOString() : 'in progress'}`,
+    `- Spreads completed: ${t.levelsDone} / ${t.levelsSeen}`,
+    `- Total deaths: ${t.deaths}`,
+    `- Total play time: ${fmtPlay(t.seconds)} (${Math.round(t.seconds)}s)`, '',
+    '| # | Spread | Title | Completed | Deaths | Time | Attempts |',
+    '|---|---|---|---|---|---|---|',
+    ...t.entries.map((e, i) => `| ${i + 1} | ${e.id} | ${e.title} | ${e.completed ? 'yes' : 'no'} | ${e.deaths || 0} | ${fmtPlay(e.seconds)} | ${e.attempts || 1} |`),
+    '',
+  ];
+  return lines.join('\n');
+}
+
+__exports["fmtPlay"] = fmtPlay;
+__exports["loadPlaytest"] = loadPlaytest;
+__exports["savePlaytest"] = savePlaytest;
+__exports["resetPlaytest"] = resetPlaytest;
+__exports["recordAttempt"] = recordAttempt;
+__exports["playtestTotals"] = playtestTotals;
+__exports["playtestMarkdown"] = playtestMarkdown;
+};
 __mods["src/game/save.js"] = function (__exports, __require) {
 // Persistent progress + settings. localStorage when available; an in-memory store in Node/tests.
 const KEY = 'rubric.unbound.folio.save.v1';
@@ -1708,12 +1930,27 @@ const DEFAULT_SETTINGS = {
   master: 0.85, music: 0.5, sfx: 0.8, mute: false,
   screenShake: true, reduceMotion: false, colorblind: false,
   extraPips: false, invincible: false, foldMode: 'toggle', hints: true,
+  gameSpeed: 1, imprintLong: false, creaseGuide: true, playtestLog: true,
 };
 
 const fresh = () => ({
-  version: 1, unlocked: 1, completed: {}, settings: { ...DEFAULT_SETTINGS },
+  version: 2, unlocked: 1, completed: {}, settings: { ...DEFAULT_SETTINGS },
   finished: false, seenIntro: false, lastChapter: 1, totalDeaths: 0, playSeconds: 0,
+  seenCutscenes: {}, colophons: [], medals: [], bindings: {},
 });
+
+/** v1 -> v2: add seenCutscenes/colophons/medals/bindings + new settings defaults. */
+function migrateSave(data) {
+  const out = { ...fresh(), ...data };
+  out.version = 2;
+  out.seenCutscenes = data.seenCutscenes && typeof data.seenCutscenes === 'object' ? data.seenCutscenes : {};
+  out.colophons = Array.isArray(data.colophons) ? data.colophons : [];
+  out.medals = Array.isArray(data.medals) ? data.medals : [];
+  out.bindings = data.bindings && typeof data.bindings === 'object' ? data.bindings : {};
+  out.completed = data.completed && typeof data.completed === 'object' ? data.completed : {};
+  out.settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
+  return out;
+}
 
 const memory = new Map();
 const storage = {
@@ -1726,17 +1963,37 @@ function loadSave() {
   const raw = storage.get(KEY);
   if (!raw) return fresh();
   try {
-    const data = JSON.parse(raw);
-    return {
-      ...fresh(), ...data,
-      completed: data.completed && typeof data.completed === 'object' ? data.completed : {},
-      settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) },
-    };
+    return migrateSave(JSON.parse(raw));
   } catch { return fresh(); }
 }
 
+// ---- Dev-server file mirror (temporary playtest build) ----
+// When served by `npm start`, progress is also POSTed to /api/save, which writes
+// <personal folder>/.rubric-folio/save.json. A plain browser build (or the built
+// single file) has no /api and silently relies on localStorage only.
+const apiBase = () => (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) ? '' : null;
+let pushTimer = null;
+
+export async function fetchRemoteSave() {
+  if (apiBase() === null || typeof fetch !== 'function') return null;
+  try {
+    const r = await fetch('/api/save', { cache: 'no-store' });
+    if (!r.ok) return null;
+    const data = await r.json();
+    return data && data.version ? data : null;
+  } catch { return null; }
+}
+
+function pushRemoteSave(save) {
+  if (apiBase() === null || typeof fetch !== 'function') return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => { fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(save) }).catch(() => {}); }, 250);
+}
+
 function writeSave(save) {
+  save.updatedAt = Date.now();
   storage.set(KEY, JSON.stringify(save));
+  pushRemoteSave(save);
   return save;
 }
 
@@ -1801,6 +2058,7 @@ function totalCollected(save, chapters) {
 }
 
 __exports["DEFAULT_SETTINGS"] = DEFAULT_SETTINGS;
+__exports["migrateSave"] = migrateSave;
 __exports["loadSave"] = loadSave;
 __exports["writeSave"] = writeSave;
 __exports["clearSave"] = clearSave;
@@ -1812,6 +2070,31 @@ __exports["recordSpread"] = recordSpread;
 __exports["spreadSealCount"] = spreadSealCount;
 __exports["spreadVialCount"] = spreadVialCount;
 __exports["totalCollected"] = totalCollected;
+};
+__mods["src/levels/apocrypha.js"] = function (__exports, __require) {
+// Apocrypha — the secret challenge folio (GDD §15). A rewritten Spilled Pigment
+// surge gauntlet with Eraser Blight now creeping over the far margin.
+// Unlocked from the Folio at 35 Gold-Leaf Seals; outside the campaign totals.
+const { CHAPTER3 } = __require("src/levels/chapter3.js");
+
+function buildApocrypha() {
+  const base = CHAPTER3.spreads[4];
+  const def = JSON.parse(JSON.stringify(base));
+  def.id = 'AP-1';
+  def.chapter = 9;
+  def.title = 'Apocrypha: The Jar, Rewritten';
+  def.subtitle = 'The surge, again — but the eraser has been here since.';
+  def.regions = [...(def.regions || []), { type: 'blight', x: 24, y: 1, w: 7, h: 6 }];
+  return def;
+}
+
+const APOCRYPHA = buildApocrypha();
+const APOCRYPHA_REQUIREMENT = 35;
+const APOCRYPHA_CHAPTER = { number: 9, name: 'Apocrypha', blurb: 'A secret gauntlet outside the campaign.', spreads: [APOCRYPHA] };
+
+__exports["APOCRYPHA"] = APOCRYPHA;
+__exports["APOCRYPHA_REQUIREMENT"] = APOCRYPHA_REQUIREMENT;
+__exports["APOCRYPHA_CHAPTER"] = APOCRYPHA_CHAPTER;
 };
 __mods["src/levels/build.js"] = function (__exports, __require) {
 // Tiny data-driven spread builder (GDD Risk 6). Levels are authored with readable calls instead of raw
@@ -1840,6 +2123,8 @@ class Spread {
   wet(x, y, w, h = 1) { return this.fill(x, y, w, h, '~'); }
   under(x, y, w, h = 1) { return this.fill(x, y, w, h, 'U'); }
   char(x, y, w, h = 1) { return this.fill(x, y, w, h, 'X'); }
+  crumble(x, y, w) { return this.fill(x, y, w, 1, 's'); }
+  blight(x, y, w, h) { return this.region({ type: 'blight', x, y, w, h }); }
   start(x, y = 15) { return this.set(x, y, 'P'); }
   exit(x, y = 15) { return this.set(x, y, 'E'); }
   check(x, y = 15) { return this.set(x, y, 'C'); }
@@ -1901,6 +2186,8 @@ function throughTheLetter() {
   s.start(2, 15); s.exit(29, 15); s.note(3, 15);
   s.seal(19, 10); s.check(23, 15);
   s.enemy('S', 27, 15);
+  s.entities.push({ type: 'bell', x: 24, y: 13, target: 'letter-gate' });
+  s.entities.push({ type: 'gate', id: 'letter-gate', x: 28, y: 13, w: 1, h: 3 });
   s.addDeco({ type: 'dropcap', x: 13, y: 8, char: 'I' });
   s.addDeco({ type: 'flourish', x: 20, y: 14, w: 5 });
   return s.def(M('1-2', 'Through the Letter', 'The story is terrain.',
@@ -2289,6 +2576,8 @@ function overdrive() {
   s.start(2, 15); s.exit(29, 15); s.note(3, 15); s.check(22, 15);
   s.seal(15, 8); s.vial(26, 13);
   s.enemy('S', 11, 11); s.enemy('D', 24, 13);
+  s.entities.push({ type: 'thread', x: 26, y: 11, len: 3, target: 'overdrive-gate' });
+  s.entities.push({ type: 'gate', id: 'overdrive-gate', x: 28, y: 13, w: 1, h: 3 });
   s.addDeco({ type: 'star', x: 16, y: 4 });
   return s.def(M('5-4', 'Gold-Leaf Overdrive', 'Speed is a kind of prayer.',
     { note: { text: 'Dive the black pools, burst along the gold, and keep your momentum. The seals up here are for the bold.', who: 'Sir Cochlea' } }));
@@ -2352,6 +2641,7 @@ function underScript() {
   s.under(3, 14, 3); s.under(6, 12, 3); s.under(9, 10, 3);
   s.under(14, 14, 3); s.under(17, 12, 3);
   s.vine(23, 9, 3); s.vine(26, 13, 3); s.vine(26, 10, 3); s.vine(26, 7, 3); s.vine(26, 6, 3);
+  s.crumble(20, 9, 3); // strikethrough shortcut over the seal pocket — mind the 0.6s shake
   s.start(2, 15); s.exit(27, 5); s.note(3, 15); s.check(15, 13);
   s.seal(7, 10); s.seal(18, 10); s.vial(26, 5);
   s.enemy('M', 13, 15); s.enemy('M', 24, 15);
@@ -2371,6 +2661,7 @@ function scrapedMargin() {
   s.vine(24, 9, 3); s.vine(27, 6, 3);
   s.start(2, 15); s.exit(28, 5); s.note(3, 15); s.check(12, 8);
   s.seal(6, 10); s.seal(21, 8); s.vial(27, 5);
+  s.blight(22, 2, 9, 5); // Eraser Blight creeps here: eats ink, solidifies under-script
   s.enemy('M', 12, 15); s.enemy('M', 25, 15); s.enemy('S', 13, 8);
   s.entities.push({ type: 'blade', x: 12, y: 7, w: 2, h: 1, axis: 'x', range: 4, period: 4 });
   s.addDeco({ type: 'scratch', x: 3, y: 5, w: 8 });
@@ -2633,14 +2924,17 @@ __exports["tutorialSpread"] = tutorialSpread;
 __mods["src/main.js"] = function (__exports, __require) {
 // Boot, fixed-step loop, session flow and the bridge between simulation, renderer, audio and UI.
 const { STEP } = __require("src/core/config.js");
-const { Input } = __require("src/core/input.js");
+const { Input, ScriptedInput, DEFAULT_BINDINGS } = __require("src/core/input.js");
+const { CUTSCENES, scenesForSpread } = __require("src/story/cutscenes.js");
+const { loadPlaytest, fetchRemotePlaytest, savePlaytest, resetPlaytest, recordAttempt, playtestTotals, playtestMarkdown, fmtPlay } = __require("src/game/playtest.js");
+const { APOCRYPHA, APOCRYPHA_CHAPTER, APOCRYPHA_REQUIREMENT } = __require("src/levels/apocrypha.js");
 const { World } = __require("src/world/world.js");
 const { Renderer } = __require("src/render/renderer.js");
 const { AudioEngine } = __require("src/audio/audio.js");
 const { UI, fmtTime } = __require("src/ui/ui.js");
 const { CHAPTERS, ROMAN } = __require("src/game/chapters.js");
 const { TUTORIAL_CHAPTER } = __require("src/levels/tutorial.js");
-const { loadSave, writeSave, clearSave, recordSpread, firstPlayableSpread, totalCollected, spreadSealCount, spreadVialCount } = __require("src/game/save.js");
+const { loadSave, writeSave, clearSave, recordSpread, firstPlayableSpread, totalCollected, spreadSealCount, spreadVialCount, fetchRemoteSave, migrateSave } = __require("src/game/save.js");
 
 class Game {
   constructor() {
@@ -2649,16 +2943,21 @@ class Game {
     this.audio.apply(this.save.settings);
     this.canvas = document.getElementById('game');
     this.renderer = new Renderer(this.canvas);
-    this.input = new Input();
+    this.input = new Input({ ...DEFAULT_BINDINGS, ...(this.save.bindings || {}) });
+    this.remapping = null;
     this.input.attach(window);
     this.ui = new UI({ onAction: (a, b) => this.action(a, b), onSettings: (s) => this.applySettings(s) });
     this.state = 'title'; this.world = null; this.chapter = CHAPTERS[0]; this.spread = CHAPTERS[0].spreads[0];
     this.ci = 0; this.si = 0; this.elapsed = 0; this.deaths = 0; this.acc = 0;
     this.last = performance.now(); this.newGameArmed = 0; this.returnScreen = 'title';
     this.audioReady = false; this.controlsT = 0; this.noteOpen = false; this.noteRef = null; this.tutorial = false;
+    this.cut = null; this.cutAcc = 0; this.idleInput = new ScriptedInput(); this.apocrypha = false;
+    this.playtest = loadPlaytest();
+    this.syncRemote();
     this.ui.applyComfort(this.save.settings);
     this.ui.setSettings(this.save.settings);
     this.ui.titleProgress(this.save);
+    this.ui.refreshRemapLabels(this.input.bindings);
     this.ui.show('title');
     this.ui.hud(false);
     const wake = () => this.wake();
@@ -2670,6 +2969,57 @@ class Game {
     window.addEventListener('keydown', (e) => this.menuKey(e));
     this.loop = this.loop.bind(this);
     requestAnimationFrame(this.loop);
+  }
+
+  async syncRemote() {
+    // Temporary playtest build: prefer the file-backed save/playtest in <personal folder>/.rubric-folio
+    // when it is newer than the browser copy (so progress survives across browsers/reloads).
+    try {
+      const [rs, rp] = await Promise.all([fetchRemoteSave(), fetchRemotePlaytest()]);
+      if (rs && (rs.updatedAt || 0) > (this.save.updatedAt || 0)) {
+        this.save = migrateSave(rs);
+        this.ui.setSettings(this.save.settings); this.ui.applyComfort(this.save.settings);
+        this.ui.titleProgress(this.save);
+        if (this.state === 'title') this.ui.show('title');
+      } else if ((this.save.updatedAt || 0) > (rs?.updatedAt || 0)) writeSave(this.save);
+      if (rp && (rp.updatedAt || 0) > (this.playtest.updatedAt || 0)) this.playtest = { ...this.playtest, ...rp, entries: rp.entries || {} };
+    } catch {}
+  }
+
+  spreadOrder(id) {
+    const flat = CHAPTERS.flatMap((c) => c.spreads);
+    const i = flat.findIndex((s) => s.id === id);
+    return i < 0 ? 999 : i;
+  }
+
+  /** Add the current attempt (or completed run) to the temporary playtest log. */
+  recordPlaytest(completed) {
+    if (this.save.settings.playtestLog === false) return;
+    if (!this.world || !this.spread || this.tutorial || this.apocrypha) return;
+    if (this.world._ptRecorded) return;
+    this.world._ptRecorded = true;
+    recordAttempt(this.playtest, {
+      id: this.spread.id, title: this.spread.title, chapter: this.chapter.name,
+      order: this.spreadOrder(this.spread.id), seconds: this.elapsed, deaths: this.world.deaths || 0, completed,
+    });
+    savePlaytest(this.playtest);
+  }
+
+  finishPlaytest() {
+    this.recordPlaytest(false);
+    this.playtest.finishedAt = Date.now(); this.playtest.exported = true;
+    savePlaytest(this.playtest, true);
+    const md = playtestMarkdown(this.playtest);
+    this.lastPlaytestMd = md;
+    try {
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'rubric-playtest-report.md';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } catch {}
+    this.ui.toast('Playtest report saved to ~/.rubric-folio/playtest.md (and downloaded).', 4200);
+    this.openChapters();
   }
 
   wake() {
@@ -2687,7 +3037,7 @@ class Game {
     const s = this.save.settings;
     return {
       screenShake: s.screenShake, reduceMotion: s.reduceMotion, colorblind: s.colorblind,
-      extraPips: s.extraPips, invincible: s.invincible, foldMode: s.foldMode, imprintMult: 1,
+      extraPips: s.extraPips, invincible: s.invincible, foldMode: s.foldMode, imprintMult: s.imprintLong ? 2 : 1, creaseGuide: s.creaseGuide !== false,
     };
   }
 
@@ -2699,6 +3049,7 @@ class Game {
     });
     this.elapsed = 0;
     this.deaths = 0;
+    this.world._ptRecorded = false;
   }
 
   showIntro(ci, si) {
@@ -2729,6 +3080,14 @@ class Game {
   }
 
   beginSpread() {
+    if (!this.tutorial && !this.apocrypha) {
+      const queue = scenesForSpread(this.save, this.ci, this.si, this.spread);
+      if (queue.length) { this.startCutsceneQueue(queue); return; }
+    }
+    this.beginSpreadPlay();
+  }
+
+  beginSpreadPlay() {
     this.createWorld();
     this.state = 'play';
     this.ui.show('play');
@@ -2743,12 +3102,185 @@ class Game {
     this.ui.pageTurn();
   }
 
+  // ---------------------------------------------------------- cutscenes
+  startCutsceneQueue(ids) {
+    this.cut = { queue: [...ids], qi: 0, id: null, scene: null, step: 0, stepData: null, chars: 0, promptT: 0, target: { ci: this.ci, si: this.si } };
+    this.cutAcc = 0;
+    this.loadScene(ids[0]);
+  }
+
+  loadScene(id) {
+    const scene = CUTSCENES[id];
+    if (!scene) { this.endCutscenes(); return; }
+    this.cut.id = id; this.cut.scene = scene; this.cut.step = 0;
+    if (!this.save.seenCutscenes) this.save.seenCutscenes = {};
+    this.save.seenCutscenes[id] = 1; writeSave(this.save);
+    const [ci, si] = scene.anchor;
+    this.ci = ci; this.si = si; this.chapter = CHAPTERS[ci]; this.spread = this.chapter.spreads[si];
+    this.tutorial = false;
+    this.createWorld();
+    this.world.settings.invincible = true; // staging is safe; story first
+    this.state = 'cutscene';
+    this.ui.show('play'); this.ui.hud(false); this.ui.hideToast();
+    this.ui.cutscene(true);
+    this.audio.duck(true);
+    this.enterStep(0);
+  }
+
+  endCutscenes() {
+    const t = this.cut?.target || { ci: this.ci, si: this.si };
+    this.cut = null;
+    this.ui.cutscene(false);
+    this.audio.duck(false);
+    this.ci = t.ci; this.si = t.si;
+    this.chapter = CHAPTERS[this.ci]; this.spread = this.chapter.spreads[this.si];
+    this.beginSpreadPlay();
+  }
+
+  skipCutscenes() {
+    if (!this.cut) return;
+    for (const id of this.cut.queue) { if (!this.save.seenCutscenes) this.save.seenCutscenes = {}; this.save.seenCutscenes[id] = 1; }
+    writeSave(this.save);
+    this.audio.sfx('page');
+    this.endCutscenes();
+  }
+
+  setGuest(step) {
+    const w = this.world, p = w.player;
+    if (!('guest' in step)) return; // actor persists across steps unless restaged/cleared
+    if (!step.guest) { w.guest = null; return; }
+    const at = step.at || 'right';
+    let x = p.x + 95, y = p.y + 13;
+    if (at === 'left') x = p.x - 95;
+    else if (at === 'trapped') {
+      x = Math.min(w.pxW - 80, p.x + 300);
+      y = y; // scan down to the first solid surface so the guest is staged visibly
+      for (let gy = 32; gy < w.pxH; gy += 8) { if (w.solidAtPx(x, gy)) { y = gy; break; } }
+    }
+    else if (at === 'above') { x = step.guest === 'hand' ? p.x + 120 : p.x + 170; y = step.guest === 'hand' ? 130 : 120; }
+    x = Math.max(60, Math.min(w.pxW - 60, x));
+    w.guest = { kind: step.guest, x, y, at, pose: at === 'trapped' ? 'trapped' : 'free', flooded: 0, seed: Math.random() * 6 };
+  }
+
+  followGuest() {
+    const w = this.world, g = w?.guest, p = w?.player;
+    if (!g || !p || g.at === 'above' || g.at === 'trapped') return;
+    const dx = g.at === 'left' ? -95 : 95;
+    g.x = Math.max(60, Math.min(w.pxW - 60, p.x + dx));
+    if (g.at !== 'above') g.y = p.y + 13;
+  }
+
+  doAct(act) {
+    const w = this.world, p = w.player;
+    if (!act || !w) return;
+    if (act === 'freeCochlea' && w.guest) {
+      w.guest.pose = 'free';
+      w.fx.burst(w.guest.x, w.guest.y - 20, 16, { color: '#7fb069', speed: 130, grav: 160 });
+      w.fx.addShake(2);
+    } else if (act === 'shake') w.fx.addShake(7);
+    else if (act === 'tear') w.fx.burst(p.x, p.y - 30, 10, { color: '#e63222', speed: 40, grav: 320, life: 0.9 });
+    else if (act === 'floodWraith') {
+      if (w.guest) { w.guest.flooded = 1; w.fx.burst(w.guest.x, w.guest.y - 40, 30, { color: '#e63222', speed: 200, grav: 60, life: 1.2 }); }
+      w.fx.addShake(3);
+    } else if (act === 'stampHeart') {
+      w.heartStamp = { x: p.x, y: p.y + 13 };
+      w.fx.burst(p.x, p.y, 26, { color: '#e63222', speed: 170, grav: 80, life: 1.1 });
+      w.fx.burst(p.x, p.y, 16, { color: '#ffd24a', speed: 220, grav: 40, life: 1.3 });
+    } else if (act === 'stitch') {
+      for (let i = 0; i < 3; i++) w.fx.burst(p.x + (i - 1) * 46, p.y - 10 - i * 12, 14, { color: '#ffd24a', speed: 160, grav: 30, life: 1 });
+      w.fx.addShake(3);
+    }
+  }
+
+  promptHint(a) {
+    const names = { jump: 'Space', nib: 'X', blot: 'V', fold: 'F', dive: 'Shift', move: '← →' };
+    return `Your turn — [${names[a] || a}] ❯`;
+  }
+
+  enterStep(i) {
+    const step = this.cut.scene.steps[i];
+    this.cut.step = i; this.cut.stepData = step; this.cut.chars = 0; this.cut.promptT = 0;
+    this.setGuest(step);
+    if (step.sfx) this.audio.sfx(step.sfx);
+    else if (/Cochlea|Rubric/.test(step.who || '')) this.audio.sfx('chirp');
+    if (step.act && !step.prompt) this.doAct(step.act);
+    if (step.fx) this.doAct(step.fx);
+    this.ui.cutsceneLine(step.who, '', step.prompt ? this.promptHint(step.prompt) : 'Space / X ❯');
+  }
+
+  advanceCutscene() {
+    if (!this.cut || this.state !== 'cutscene') return;
+    const step = this.cut.stepData;
+    if (step?.prompt) return; // interactive beats complete by doing, not advancing
+    if (this.cut.chars < step.text.length) { this.cut.chars = step.text.length; return; }
+    this.nextStep();
+  }
+
+  nextStep() {
+    if (!this.cut) return;
+    const step = this.cut.stepData;
+    if (step?.act && step?.prompt) this.doAct(step.act);
+    const n = this.cut.step + 1;
+    if (n < this.cut.scene.steps.length) { this.enterStep(n); return; }
+    this.cut.qi++;
+    const nextId = this.cut.queue[this.cut.qi];
+    if (nextId) this.loadScene(nextId);
+    else this.endCutscenes();
+  }
+
+  cutsceneStep(dt) {
+    if (!this.cut || !this.world) return;
+    const step = this.cut.stepData;
+    // Typewriter (instant under reduced motion).
+    const speed = this.save.settings.reduceMotion ? 1e9 : 52;
+    const before = Math.floor(this.cut.chars);
+    this.cut.chars = Math.min(step.text.length, this.cut.chars + dt * speed);
+    const now = Math.floor(this.cut.chars);
+    if (now !== before && now % 5 === 0) this.audio.sfx('quill');
+    this.ui.cutsceneLine(step.who, step.text.slice(0, now), step.prompt ? this.promptHint(step.prompt) : (now < step.text.length ? '' : 'Space / X ❯'));
+    this.cut.promptT += dt;
+    this.cutAcc += dt;
+    while (this.cutAcc >= STEP) {
+      this.cutAcc -= STEP;
+      this.input.latch();
+      if (step.prompt) {
+        const a = step.prompt;
+        let done = a === 'move' ? (this.input.down('left') || this.input.down('right')) : this.input.pressed(a);
+        if (done && step.act === 'freeCochlea') {
+          const g = this.world.guest, pp = this.world.player;
+          done = !!g && Math.hypot(g.x - pp.x, g.y - pp.y) < 120;
+        }
+        this.idleInput.feed([]);
+        this.world.update(STEP, this.input);
+        this.followGuest();
+        if (done && this.cut.promptT > 0.12) { this.nextStep(); return; }
+      } else {
+        if (this.input.pressed('jump') || this.input.pressed('nib') || this.input.pressed('confirm')) {
+          this.advanceCutscene();
+          if (!this.cut) return;
+        }
+        this.idleInput.feed([]);
+        this.world.update(STEP, this.idleInput);
+        this.followGuest();
+      }
+      if (!this.cut) return;
+    }
+  }
+
   finishSpread() {
     if (this.state !== 'play') return;
     if (this.tutorial) { this.finishTutorial(); return; }
+    if (this.apocrypha) {
+      this.apocrypha = false;
+      this.save.apocryphaDone = true; writeSave(this.save);
+      this.audio.sfx('exit'); this.ui.toast('✦ APOCRYPHA BEATEN — the rewritten surge is yours.', 4000);
+      this.transition(() => this.openChapters());
+      return;
+    }
     const seals = this.world.sealsTaken, sealsMax = spreadSealCount(this.spread);
     const vial = this.world.vialTaken, vialMax = spreadVialCount(this.spread);
     recordSpread(this.save, this.chapter, this.spread, { seals, vial, time: this.elapsed, deaths: this.world.deaths });
+    this.recordPlaytest(true);
     this.save.seenIntro = true;
     writeSave(this.save);
     this.state = 'spread';
@@ -2782,12 +3314,29 @@ class Game {
       maxSeals += spreadSealCount(s); maxVials += spreadVialCount(s);
     }
     const last = this.ci === CHAPTERS.length - 1;
+    if (!Array.isArray(this.save.colophons)) this.save.colophons = [];
+    const isColophonChapter = ch.number >= 1 && ch.number <= 7;
+    const freshColophon = isColophonChapter && !this.save.colophons.includes(ch.number);
+    if (freshColophon) this.save.colophons.push(ch.number);
+    if (!Array.isArray(this.save.medals)) this.save.medals = [];
+    let medal = false;
+    const st = this.save.settings;
+    if (isColophonChapter && !st.invincible && !st.extraPips && (st.gameSpeed || 1) >= 1) {
+      const total = ch.spreads.reduce((s, x) => s + (this.save.completed[x.id]?.time || 0), 0);
+      if (total > 0 && total <= ch.spreads.length * 25) {
+        medal = true;
+        if (!this.save.medals.includes(ch.number)) this.save.medals.push(ch.number);
+      }
+    }
+    writeSave(this.save);
     this.state = 'chapter';
-    this.ui.chapterComplete({ chapter: ch, roman: ROMAN[this.ci], seals, sealsMax: maxSeals, vials, vialsMax: maxVials, last });
+    this.ui.chapterComplete({ chapter: ch, roman: ROMAN[this.ci], seals, sealsMax: maxSeals, vials, vialsMax: maxVials, last, medal });
     this.ui.hud(false);
     this.audio.sfx('exit');
     this.audio.duck(true);
     this.ui.pageTurn();
+    if (freshColophon) this.ui.toast('✦ Colophon restored to the binding spine!', 3200);
+    this.ui.titleProgress(this.save);
     if (last) { this.save.finished = true; writeSave(this.save); }
   }
 
@@ -2839,6 +3388,7 @@ class Game {
 
   restartSpread() {
     if (!this.spread) return;
+    this.recordPlaytest(false);
     this.createWorld();
     this.state = 'play'; this.ui.show('play'); this.audio.duck(false);
     this.ui.toast('The spread begins again.');
@@ -2847,6 +3397,7 @@ class Game {
   openChapters() {
     this.state = 'chapters';
     this.ui.buildChapterGrid(this.save);
+    this.ui.buildPlaytest(this.playtest, this.save.settings.playtestLog !== false);
     this.ui.show('chapters');
     this.ui.hud(false);
     this.audio.duck(false);
@@ -2890,6 +3441,7 @@ class Game {
 
   action(name, el) {
     this.wake();
+    if ((this.state === 'play' || this.state === 'paused') && ['chapters', 'title', 'pick-chapter', 'pick-spread', 'apocrypha', 'tutorial', 'replay-scene', 'replay-opening'].includes(name)) this.recordPlaytest(false);
     switch (name) {
       case 'continue': {
         const spot = firstPlayableSpread(this.save, CHAPTERS);
@@ -2918,6 +3470,55 @@ class Game {
       case 'credits': this.openPanel('credits'); break;
       case 'back': this.back(); break;
       case 'begin': this.beginSpread(); break;
+      case 'remap': {
+        this.remapping = el?.dataset?.remap;
+        this.ui.toast(`Press a key for ${this.remapping}… (Esc cancels)`, 4000);
+        break;
+      }
+      case 'replay-scene': {
+        const scene = CUTSCENES[String(el)];
+        if (scene) {
+          const [ci, si] = scene.anchor;
+          this.ci = ci; this.si = si; this.chapter = CHAPTERS[ci]; this.spread = this.chapter.spreads[si]; this.tutorial = false; this.apocrypha = false;
+          this.startCutsceneQueue([String(el)]);
+        }
+        break;
+      }
+      case 'apocrypha': {
+        const { seals } = totalCollected(this.save, CHAPTERS);
+        if (seals < APOCRYPHA_REQUIREMENT) { this.ui.toast(`Apocrypha unlocks at ${APOCRYPHA_REQUIREMENT} seals (${seals} so far).`, 3000); break; }
+        this.apocrypha = true; this.tutorial = false;
+        this.chapter = APOCRYPHA_CHAPTER; this.spread = APOCRYPHA; this.ci = 0; this.si = 0;
+        this.createWorld(); this.state = 'play'; this.ui.show('play'); this.ui.hud(true);
+        this.audio.startMusic(5); this.ui.pageTurn();
+        this.ui.toast('Apocrypha — the rewritten surge. Good luck, little blot.', 3000);
+        break;
+      }
+      case 'finish-playtest': this.finishPlaytest(); break;
+      case 'reset-playtest': {
+        this.playtest = resetPlaytest(); this.playtest.startedAt = Date.now();
+        savePlaytest(this.playtest, true);
+        if (this.state === 'chapters') this.openChapters();
+        this.ui.toast('Playtest log cleared.');
+        break;
+      }
+      case 'download-playtest': {
+        const md = playtestMarkdown(this.playtest);
+        try {
+          const blob = new Blob([md], { type: 'text/markdown' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rubric-playtest-report.md';
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        } catch {}
+        this.ui.toast('Report downloaded.');
+        break;
+      }
+      case 'cut-skip': this.skipCutscenes(); break;
+      case 'cut-advance': this.advanceCutscene(); break;
+      case 'replay-opening': {
+        this.ci = 0; this.si = 0; this.chapter = CHAPTERS[0]; this.spread = CHAPTERS[0].spreads[0]; this.tutorial = false;
+        this.startCutsceneQueue(['prologue', 'rescue']);
+        break;
+      }
       case 'resume': this.resume(); break;
       case 'restart-checkpoint': this.restartCheckpoint(); break;
       case 'restart-spread': this.restartSpread(); break;
@@ -2959,9 +3560,25 @@ class Game {
     this.ui.applyComfort(this.save.settings);
     this.ui.updateOutputs(this.save.settings);
     if (this.world) this.world.settings = { ...this.world.settings, ...this.worldSettings() };
+    if (this.state === 'chapters') this.ui.buildPlaytest(this.playtest, this.save.settings.playtestLog !== false);
   }
 
   menuKey(e) {
+    if (this.remapping) {
+      e.preventDefault();
+      const action = this.remapping; this.remapping = null;
+      if (e.code !== 'Escape') {
+        if (!this.save.bindings) this.save.bindings = {};
+        this.save.bindings[action] = [e.code];
+        writeSave(this.save);
+        this.input.setBinding(action, [e.code]);
+        this.ui.toast(`${action} → ${e.code.replace('Key', '').replace('Arrow', '')}`);
+      } else this.ui.toast('Rebind cancelled.');
+      this.ui.refreshRemapLabels?.(this.input.bindings);
+      return;
+    }
+    if (this.state === 'cutscene' && e.code === 'Escape') { this.skipCutscenes(); e.preventDefault(); return; }
+    if (this.state === 'cutscene' && e.code === 'Enter') { this.advanceCutscene(); e.preventDefault(); return; }
     if (e.code === 'Escape') {
       if (this.state === 'paused') { this.resume(); e.preventDefault(); }
       else if (this.state === 'menu') { this.back(); e.preventDefault(); }
@@ -2985,7 +3602,7 @@ class Game {
       thwack: 'thwack', thwackUp: 'thwackUp', jam: 'jam', squirt: 'squirt', stamp: 'seal',
       pin: 'pin', recall: 'recall', pinDenied: 'ui', vault: 'burst', die: 'death', respawn: 'respawn',
       wraithPhase: 'roar', singeWarn: 'singeWarn', singeBurn: 'singeBurn', roar: 'roar',
-      noteShot: 'noteShot', quill: 'quill', scrape: 'scrape', colophon: 'seal',
+      noteShot: 'noteShot', quill: 'quill', scrape: 'scrape', colophon: 'seal', crumbleWarn: 'crumbleWarn', crumble: 'crumble',
     };
     if (map[name]) this.audio.sfx(map[name]);
     if (name === 'die') { this.deaths++; this.ui.toast('The page drinks you back…', 1200); }
@@ -3041,6 +3658,7 @@ class Game {
     else if (p.state === 'dive') text = 'Release <kbd>Shift</kbd> to Ink-Burst.';
     else if (w.ink.hasPx(p.x, p.y)) text = 'Hold <kbd>Shift</kbd> to Ink-Dive.';
     else if (w.def.surge) text = 'The surge is rising — climb!';
+    else if (w.abilities.fold && w.fold.state === 'flat') text = 'Press <kbd>F</kbd> to fold the page along the crease.';
     else if (w.fold.state === 'folded') text = 'Press <kbd>F</kbd> to unfold. <kbd>Q</kbd> pins lifted planks.';
     this.ui.hint(text);
   }
@@ -3060,10 +3678,18 @@ class Game {
   }
 
   loop(now) {
-    const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
+    const rawDt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
     this.last = now;
+    this.input.pollGamepad();
+    const speed = Math.max(0.5, Math.min(1.5, this.save.settings.gameSpeed || 1));
+    const dt = rawDt * speed;
     if (this.state === 'play') this.step(dt);
-    if (this.world && (this.state === 'play' || this.state === 'paused' || this.state === 'spread' || this.state === 'chapter')) {
+    else if (this.state === 'cutscene') this.cutsceneStep(dt);
+    if (this.world && this.audioReady) {
+      const p = this.world.player;
+      this.audio.setFilter(p?.state === 'dive' ? 'dive' : this.world.fold?.active ? 'folded' : 'normal');
+    }
+    if (this.world && (this.state === 'play' || this.state === 'paused' || this.state === 'spread' || this.state === 'chapter' || this.state === 'cutscene')) {
       this.renderer.render(this.world, { state: this.state }, dt);
     } else {
       this.renderer.renderMenu(dt);
@@ -3088,8 +3714,11 @@ class ActorPainter {
     if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
     if (p.state === 'dead') { ctx.save(); this.splat(ctx, art, p); ctx.restore(); return; }
     const bob = p.grounded && Math.abs(p.vx) < 10 ? Math.sin(this.t * 2.2) * 1.4 : 0;
+    // soft pale halo so the small vermilion sprite reads on busy or dark pages
+    glow(ctx, p.x, p.y + 2, 30, '#fff3d6', 0.16);
     ctx.save();
     ctx.translate(p.x, p.y + 13 + bob);
+    ctx.scale(1.16, 1.16);
     const lean = p.skidT > 0 ? -p.facing * 0.14 : Math.max(-0.1, Math.min(0.1, p.vx / 1600)) * (p.grounded ? 1 : 0.6);
     ctx.rotate(lean);
     ctx.scale(p.sx, p.sy);
@@ -3105,6 +3734,103 @@ class ActorPainter {
         ctx.beginPath(); ctx.moveTo(p.x - p.facing * (18 + i * 6), y); ctx.lineTo(p.x - p.facing * (34 + i * 10), y); ctx.stroke();
       }
     }
+  }
+
+  /** Cutscene guest actors staged by Game (Sir Cochlea, the Wraith, Aldous's hand). */
+  drawGuest(ctx, world, art) {
+    const hs = world.heartStamp;
+    if (hs) {
+      ctx.save(); ctx.translate(hs.x, hs.y - 26 - Math.sin(this.t * 2) * 2);
+      ctx.fillStyle = '#e63222'; ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 12);
+      ctx.bezierCurveTo(-16, -2, -11, -15, 0, -6);
+      ctx.bezierCurveTo(11, -15, 16, -2, 0, 12);
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    const g = world.guest;
+    if (!g) return;
+    const bob = Math.sin(this.t * 2.4 + (g.seed || 0)) * 2;
+    ctx.save();
+    if (g.kind === 'hand') {
+      // Brother Aldous: a vast soft shadow of hand and quill drifting over the page.
+      ctx.translate(g.x, g.y + bob * 2);
+      ctx.globalAlpha = 0.34; ctx.fillStyle = '#241407';
+      ctx.beginPath(); ctx.ellipse(0, -150, 150, 190, 0.35, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(60, -60, 26, 95, 0.5, 0, TAU); ctx.fill();
+      // fingers of the shadow-hand, pressing the page
+      for (let i = 0; i < 4; i++) {
+        const fx = -95 + i * 52, fl = 95 - Math.abs(i - 1.5) * 12;
+        ctx.beginPath(); ctx.ellipse(fx, 58 - Math.abs(i - 1.5) * 8, 17, fl * 0.62, (i - 1.5) * 0.16, 0, TAU); ctx.fill();
+      }
+      ctx.beginPath(); ctx.ellipse(135, 8, 20, 62, 0.85, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.5; ctx.strokeStyle = '#120a04'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(20, -130); ctx.lineTo(105, 45); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.restore(); return;
+    }
+    ctx.translate(g.x, g.y + bob);
+    if (g.kind === 'cochlea') {
+      // Sir Cochlea: gilded snail-knight. Trapped pose flails; free pose stands proud.
+      const trapped = g.pose === 'trapped';
+      if (trapped) { ctx.strokeStyle = '#435d2f'; ctx.lineWidth = 3;
+        for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(i * 12, -8); ctx.quadraticCurveTo(i * 16, -34, i * 10 + Math.sin(this.t * 7 + i) * 5, -46); ctx.stroke(); } }
+      ctx.fillStyle = '#b8c98a';
+      ctx.beginPath(); ctx.ellipse(4, -6, 30, 13, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(28, -16, 12, 9, -0.3, 0, TAU); ctx.fill();
+      const shell = ctx.createRadialGradient(-8, -26, 3, -6, -24, 30);
+      shell.addColorStop(0, '#ffe29a'); shell.addColorStop(0.6, '#d9a82b'); shell.addColorStop(1, '#8a6a1e');
+      ctx.fillStyle = shell;
+      ctx.beginPath(); ctx.arc(-6, -24, 24, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#7a5a16'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-6, -24, 15, 0.4, 5.4); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-6, -24, 7, 2.6, 7.6); ctx.stroke();
+      // crooked tin helm + bookmarks
+      ctx.fillStyle = '#c9ced4'; ctx.strokeStyle = '#5a6068'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(18, -24); ctx.quadraticCurveTo(28, -40, 40, -26); ctx.lineTo(42, -20); ctx.lineTo(20, -19); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e63222';
+      ctx.fillRect(-18, -44, 5, 14); ctx.fillRect(-10, -46, 5, 13);
+      // eye stalks
+      ctx.strokeStyle = '#6d7f45'; ctx.lineWidth = 2.4;
+      for (const dx of [36, 44]) { ctx.beginPath(); ctx.moveTo(dx - 10, -20); ctx.quadraticCurveTo(dx - 6, -32, dx - 8 + Math.sin(this.t * 3 + dx) * 2, -36); ctx.stroke();
+        ctx.fillStyle = '#1b1410'; ctx.beginPath(); ctx.arc(dx - 8, -37, 2.2, 0, TAU); ctx.fill(); }
+      if (trapped) { ctx.fillStyle = '#e63222'; ctx.font = 'bold 15px Georgia'; ctx.textAlign = 'center'; ctx.fillText('!', 30, -52); }
+    } else if (g.kind === 'hares') {
+      // Trumpet hares cheering from the margin (Chapter VII assists).
+      for (let i = 0; i < 2; i++) {
+        const hx = (i - 0.5) * 64, hy = Math.abs(Math.sin(this.t * 5 + i * 2)) * -10;
+        ctx.save(); ctx.translate(hx, hy);
+        ctx.fillStyle = i ? '#d9c9a8' : '#efe3c2';
+        ctx.beginPath(); ctx.ellipse(0, -14, 15, 12, 0, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(6, -26, 9, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(2, -44, 4, 13, -0.25 + Math.sin(this.t * 6 + i) * 0.12, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(11, -43, 4, 12, 0.3, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#1b1410'; ctx.beginPath(); ctx.arc(9, -27, 1.8, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#b98a2e';
+        ctx.beginPath(); ctx.moveTo(13, -24); ctx.lineTo(30, -20); ctx.lineTo(13, -17); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    } else if (g.kind === 'wraith') {
+      const flood = g.flooded || 0;
+      ctx.fillStyle = flood > 0.4 ? '#f6e8e2' : '#efe9dc';
+      ctx.beginPath();
+      ctx.moveTo(-22, 0); ctx.quadraticCurveTo(-26, -62, -8, -78); ctx.quadraticCurveTo(0, -88, 10, -76);
+      ctx.quadraticCurveTo(26, -60, 22, 0); ctx.quadraticCurveTo(8, 7, 0, 2); ctx.quadraticCurveTo(-10, 8, -22, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#9a8d76'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = '#241d14';
+      ctx.beginPath(); ctx.ellipse(-7, -68, 3, 4.6, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(8, -68, 3, 4.6, 0, 0, TAU); ctx.fill();
+      // scrape-knife
+      ctx.save(); ctx.translate(24, -40); ctx.rotate(0.7 + Math.sin(this.t * 1.7) * 0.08);
+      ctx.fillStyle = '#d7dbe0'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(30, -6, 42, 4); ctx.quadraticCurveTo(24, 10, 2, 7); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#6a7078'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+      if (flood > 0) {
+        ctx.globalAlpha = Math.min(0.85, flood);
+        ctx.fillStyle = '#e63222';
+        for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.4; ctx.beginPath(); ctx.arc(Math.cos(a) * 13, -38 + Math.sin(a * 1.7) * 26, 3.4, 0, TAU); ctx.fill(); }
+        ctx.globalAlpha = 1;
+      }
+    }
+    ctx.restore();
   }
 
   shadow(ctx, x, y, w = 14) {
@@ -3321,7 +4047,7 @@ class ActorPainter {
     const oy = p.y + (d === 'up' ? -10 : d === 'down' ? 10 : 0);
     ctx.save();
     ctx.translate(ox, oy); ctx.rotate(a);
-    const r = 21 + prog * 8;
+    const r = 38 + prog * 12;
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(255,246,214,.85)'; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.arc(0, 0, r, -0.9 + prog * 0.35, 0.55 + prog * 0.35); ctx.stroke();
@@ -3475,9 +4201,25 @@ class ActorPainter {
     if (!e.dim) glow(ctx, r.x + r.w / 2, r.y + r.h / 2, 16, '#ff6a1e', 0.25);
   }
 
+  /** Attack telegraph: pulsing ring + "!" in the half-second before a boss fires. */
+  telegraph(ctx, x, y, t) {
+    if (t == null || t <= 0 || t > 0.55) return;
+    const pulse = 1 + Math.sin(this.t * 26) * 0.08;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,70,30,.9)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y, 40 * pulse, 0, TAU); ctx.stroke();
+    ctx.fillStyle = '#ff5a2a'; ctx.font = 'bold 26px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('!', x, y - 48 * pulse);
+    ctx.restore();
+  }
+
   drawBoss(ctx, world, art) {
     const b = world.boss;
-    if (!b) return;
+    if (!b || b.defeated) return;
+    if (b.kind === 'chimera') for (const h of b.heads) if (!h.dead) this.telegraph(ctx, h.x, h.y, h.fireT);
+    else if (b.kind === 'leviathan' && b.segs?.length) this.telegraph(ctx, b.segs[0].x, b.segs[0].y, b.fireT);
+    else if (b.kind === 'wraith') this.telegraph(ctx, b.x, b.y - 30, b.sweepT);
+    else if (b.kind === 'swarm' && b.fireT != null) this.telegraph(ctx, world.pxW / 2, 90, b.fireT);
     if (b.kind === 'chimera') this.chimera(ctx, world, art, b);
     else if (b.kind === 'leviathan') this.leviathan(ctx, world, art, b);
     else if (b.kind === 'wraith') this.wraith(ctx, world, art, b);
@@ -3563,7 +4305,7 @@ class ActorPainter {
     ctx.save();
     ctx.globalAlpha = b.alpha;
     const x = b.x, y = b.y;
-    ctx.translate(x, y); ctx.scale(1.22, 1.22); ctx.translate(-x, -y);
+    ctx.translate(x, y); ctx.scale(1.5, 1.5); ctx.translate(-x, -y);
     glow(ctx, x, y, 80, b.hurtT > 0 ? '#e63222' : '#e8e4d8', 0.14);
     const g = ctx.createLinearGradient(x, y - 60, x, y + 60);
     g.addColorStop(0, 'rgba(250,248,240,.95)'); g.addColorStop(1, 'rgba(190,186,172,.35)');
@@ -4322,6 +5064,7 @@ class Renderer {
     this.t += dt;
     this.terrain.t = this.t;
     this.objects.t = this.t;
+    this.actors.t = this.t;
     const ctx = this.ctx, art = this.art(world), settings = world.settings || {};
     // Reset every frame so a single unbalanced draw call cannot leave the canvas translated/scaled.
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -4337,11 +5080,13 @@ class Renderer {
     this.terrain.drawTiles(ctx, world, art);
     this.terrain.drawInk(ctx, world, art);
     this.terrain.drawFoldBack(ctx, world, art);
+    this.terrain.drawFoldGuide(ctx, world, art);
     this.objects.drawWorldObjects(ctx, world, art);
     this.actors.drawEnemies(ctx, world, art);
     this.actors.drawBoss(ctx, world, art);
     this.objects.drawProjectiles(ctx, world, art);
     this.actors.drawPlayer(ctx, world, art);
+    this.actors.drawGuest(ctx, world, art);
     this.objects.drawFx(ctx, world);
     this.terrain.drawFoldFront(ctx, world, art);
     this.objects.drawLighting(ctx, world, art);
@@ -4412,6 +5157,7 @@ __mods["src/render/terrain.js"] = function (__exports, __require) {
 // Terrain, wet ink, and the physical page fold.
 const { TILE, VIEW_W, VIEW_H, T, isSolidTile } = __require("src/core/config.js");
 const { TAU, clamp, hash2, rgba, shade, mix, roundRect, glow } = __require("src/render/palette.js");
+const { foldTravelDir } = __require("src/world/fold.js");
 
 const S = (t) => isSolidTile(t);
 
@@ -4437,10 +5183,78 @@ class TerrainPainter {
         if (t === T.GOLD) { this.gold(ctx, art, tx, ty); continue; }
         if (t === T.RULER) { this.ruler(ctx, art, tx, ty); continue; }
         if (t === T.CHAR) { this.char(ctx, art, tx, ty); continue; }
+        if (raw === T.CRUMBLE && t !== T.EMPTY) { this.crumble(ctx, world, art, tx, ty); continue; }
+        if (raw === T.CRUMBLE) continue;
         if (t === T.INKSOLID) { this.callig(ctx, art, tx, ty, raw === T.UNDERS); continue; }
         if (t === T.SOLID) this.block(ctx, world, art, tx, ty, raw, raw === T.UNDERS);
       }
     }
+    this.drawBlight(ctx, world);
+  }
+
+  crumble(ctx, world, art, tx, ty) {
+    const x = tx * TILE + (world.crumbleShake?.(tx, ty) || 0), y = ty * TILE;
+    const c = world.crumbles?.get(`${tx},${ty}`);
+    ctx.fillStyle = c?.state === 'shaking' ? '#d8b98a' : '#c9b183';
+    ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = 'rgba(255,248,220,.5)'; ctx.fillRect(x, y, TILE, 3);
+    ctx.strokeStyle = 'rgba(90,40,24,.75)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(x + 3, y + 16); ctx.lineTo(x + 29, y + 13); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 5, y + 22); ctx.lineTo(x + 27, y + 24); ctx.stroke();
+    ctx.strokeStyle = 'rgba(60,30,16,.5)'; ctx.lineWidth = 1;
+    ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+  }
+
+  drawBlight(ctx, world) {
+    if (!world.blights?.length) return;
+    for (const b of world.blights) {
+      const x = b.x * TILE, y = b.y * TILE, w = b.w * TILE + b.grow, h = b.h * TILE;
+      ctx.fillStyle = `rgba(210,204,190,${0.16 + Math.sin(world.time * 2) * 0.03})`;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = 'rgba(120,112,96,.55)'; ctx.lineWidth = 1.4;
+      ctx.setLineDash([6, 5]); ctx.strokeRect(x + 1, y + 1, w - 2, h - 2); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(150,142,126,.8)';
+      ctx.font = '10px Georgia'; ctx.textAlign = 'left';
+      ctx.fillText('BLIGHT', x + 6, y + 14);
+    }
+  }
+
+  /* ------------------------------- fold guide ------------------------------- */
+  /** A quiet crease in the vellum: soft groove, hairline highlight, gold stitch. */
+  drawFoldGuide(ctx, world, art) {
+    if (!world.abilities?.fold) return;
+    if (world.settings?.creaseGuide === false) return;
+    const f = world.fold;
+    const c = f.state === 'flat' ? world.pickCrease() : world.crease;
+    if (!c) return;
+    const [nx, ny] = c.n;
+    const along = [-ny, nx];
+    const len = Math.hypot(VIEW_W, VIEW_H) * 1.2;
+    const x0 = c.px - along[0] * len, y0 = c.py - along[1] * len;
+    const x1 = c.px + along[0] * len, y1 = c.py + along[1] * len;
+    const scanning = f.state === 'flat';
+    const moving = f.state === 'folding' || f.state === 'unfolding' || f.state === 'anticipate';
+    const breathe = 0.5 + Math.sin(this.t * 1.6) * 0.5;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    // soft groove where the page bends
+    ctx.strokeStyle = rgba(art.ink, scanning ? 0.26 + breathe * 0.08 : moving ? 0.34 : 0.16);
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    // hairline highlight on the raised lip of the fold
+    ctx.strokeStyle = 'rgba(255,250,230,.4)'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x0 + nx * 2.5, y0 + ny * 2.5); ctx.lineTo(x1 + nx * 2.5, y1 + ny * 2.5);
+    ctx.stroke();
+    // stitched gold thread
+    ctx.setLineDash([12, 10]);
+    ctx.lineDashOffset = scanning ? -this.t * 4 : 0;
+    ctx.strokeStyle = rgba(art.gold, scanning ? 0.78 + breathe * 0.16 : moving ? 0.95 : 0.45);
+    ctx.lineWidth = 2.1;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
   }
 
   edges(world, tx, ty) {
@@ -4452,7 +5266,7 @@ class TerrainPainter {
     const x = tx * TILE, y = ty * TILE, e = this.edges(world, tx, ty);
     const mirrored = !unders && world.tileAt(tx, ty) !== raw;
     const dark = world.chapter === 5 || world.chapter === 7;
-    const base = dark ? mix(art.paper2, '#000000', 0.18) : mix(art.paper2, '#5e4430', 0.26);
+    const base = dark ? mix(art.paper2, '#000000', 0.26) : mix(art.paper2, '#5e4430', 0.40);
     const top = dark ? mix(base, '#ffffff', 0.12) : shade(base, 0.08);
     const g = ctx.createLinearGradient(x, y, x, y + TILE);
     g.addColorStop(0, top); g.addColorStop(1, shade(base, -0.09));
@@ -4467,6 +5281,9 @@ class TerrainPainter {
       ctx.fillStyle = rgba(art.ink, 0.7); ctx.fillRect(x, y, TILE, 2);
     }
     if (!e.down) {
+      // cast shadow onto the page below a floating ledge so it reads as a platform
+      ctx.fillStyle = 'rgba(45,28,10,.20)';
+      ctx.fillRect(x + 3, y + TILE + 1, TILE - 3, 5);
       const sh = ctx.createLinearGradient(0, y + TILE - 7, 0, y + TILE + 3);
       sh.addColorStop(0, 'rgba(40,22,8,0)'); sh.addColorStop(1, 'rgba(40,22,8,.32)');
       ctx.fillStyle = sh; ctx.fillRect(x, y + TILE - 7, TILE, 10);
@@ -4551,11 +5368,15 @@ class TerrainPainter {
     const g = ctx.createLinearGradient(x, y, x, y + TILE);
     g.addColorStop(0, '#3a1c10'); g.addColorStop(1, '#160a05');
     ctx.fillStyle = g; ctx.fillRect(x, y, TILE, TILE);
-    ctx.strokeStyle = 'rgba(255,120,40,.55)'; ctx.lineWidth = 1;
+    // burnt-paper cracks and a soft ember glow along the top edge (no arrow shapes)
+    ctx.strokeStyle = 'rgba(255,130,50,.42)'; ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(x + 4, y + 6); ctx.lineTo(x + 12, y + 16); ctx.lineTo(x + 8, y + 26);
-    ctx.moveTo(x + 20, y + 3); ctx.lineTo(x + 24, y + 14); ctx.lineTo(x + 18, y + 22);
+    ctx.moveTo(x + 5, y + 6); ctx.lineTo(x + 10, y + 12); ctx.lineTo(x + 7, y + 19); ctx.lineTo(x + 12, y + 26);
+    ctx.moveTo(x + 21, y + 5); ctx.lineTo(x + 18, y + 13); ctx.lineTo(x + 25, y + 17); ctx.lineTo(x + 22, y + 25);
+    ctx.moveTo(x + 14, y + 27); ctx.lineTo(x + 17, y + 21);
     ctx.stroke();
+    ctx.fillStyle = 'rgba(255,150,60,.18)';
+    ctx.fillRect(x + 2, y + 1, TILE - 4, 3);
     ctx.fillStyle = 'rgba(255,140,50,.22)'; ctx.fillRect(x, y, TILE, 2);
   }
 
@@ -4736,10 +5557,204 @@ class TerrainPainter {
 
 __exports["TerrainPainter"] = TerrainPainter;
 };
+__mods["src/story/cutscenes.js"] = function (__exports, __require) {
+// Cutscene scripts. Data-driven steps staged inside the live spread render:
+//   say     dialogue line (advance with Space / X / Enter / click)
+//   guest   staged actor kind: 'hand' (Aldous) | 'cochlea' | 'wraith' | null
+//   at      guest placement: 'right' | 'left' | 'above' | 'trapped'
+//   sfx     procedural audio cue name
+//   act     one-shot world effect on entering the step
+//   prompt  interactive beat: gameplay runs and the step completes when the
+//           named action is pressed (jump, nib, blot, fold, move...)
+const CUTSCENES = {
+  prologue: {
+    title: 'The Night the Ink Woke',
+    anchor: [0, 0],
+    steps: [
+      { who: 'The Scriptorium, 1384', text: 'Winter. One candle. Brother Aldous bends over the Codex Mundi — his life’s work, unfinished, him fading beside it.', guest: 'hand', at: 'above', sfx: 'scrape' },
+      { who: 'The Candle', text: 'The candle tips. A spark kisses the gilded edge of the final chapter, and begins — slowly — to eat inward.', sfx: 'singeWarn' },
+      { who: 'A Tear', text: 'Aldous dreams he has ruined everything. One tear falls… into his dish of cinnabar ink.', fx: 'tear' },
+      { who: 'Rubric', text: 'You wake as a drop of living vermilion, armed with a fractured brass nib. Wiggle, little blot — press Space to leap!', guest: null, prompt: 'jump' },
+      { who: 'Sir Cochlea (off-page)', text: 'HO THERE! Mind the candle, mind the margins, and mind me — I saw the whole thing. Knight of the margin, at your service!', sfx: 'bell' },
+    ],
+  },
+  rescue: {
+    title: 'A Knight in a Vine',
+    anchor: [0, 0],
+    steps: [
+      { who: 'Sir Cochlea', text: 'Unhand me, border! These vines have expectations! …Oh. A red speck with a nib. You wouldn’t happen to be— ✂', guest: 'cochlea', at: 'trapped' },
+      { who: 'Sir Cochlea', text: 'Snip this binding thread with your nib — press X, toward me, like a knight with scissors!', prompt: 'nib', act: 'freeCochlea' },
+      { who: 'Sir Cochlea', text: 'FREE! The Codex is unravelling, little blot: seven Colophons scattered, the Wraith scraping the book blank, fire at the edges.', guest: 'cochlea', at: 'right' },
+      { who: 'Sir Cochlea', text: 'Recover the Colophons at each chapter’s end and bind the book before the embers reach the spine. I shall ride the margins and heckle helpfully. Onward — run right!', sfx: 'checkpoint' },
+    ],
+  },
+  ch1end: {
+    title: 'The First Cut',
+    anchor: [0, 4],
+    steps: [
+      { who: 'Sir Cochlea', text: 'Hold onto your ribbon, Rubric — something on the spine just moved like a knife.', guest: 'cochlea', at: 'right' },
+      { who: 'The Pumice Wraith', text: 'Only the spotless endures.', guest: 'wraith', at: 'above', sfx: 'scrape', act: 'shake' },
+      { who: 'Sir Cochlea', text: 'The binding cord is cut and the ink tide is rising! CLIMB, little blot — and do not look down!', sfx: 'roar' },
+    ],
+  },
+  ch2intro: {
+    title: 'The Bestiary of Fools',
+    anchor: [1, 0],
+    steps: [
+      { who: 'Sir Cochlea', text: 'The Bestiary! Half the beasts here were never finished — Aldous inked a wing and wandered off to despair beautifully.', guest: 'cochlea', at: 'right' },
+      { who: 'Sir Cochlea', text: 'Fold the drawn half over the blank half and blot your own wings into being. Even unfinished things deserve a sky.', sfx: 'seal' },
+    ],
+  },
+  chimeraIntro: {
+    title: 'The Chimera of Misprints',
+    anchor: [1, 4],
+    steps: [
+      { who: 'Sir Cochlea', text: 'Lion left, serpent right, goat in the middle having opinions. Two heads, two crimson seals — pogo their crowns!', guest: 'cochlea', at: 'right', sfx: 'roar' },
+      { who: 'The Chimera', text: 'MISPRINT! MISPRINT! …which head said that?', guest: null },
+    ],
+  },
+  ch3intro: {
+    title: 'The Herbal of Stained Glass',
+    anchor: [2, 0],
+    steps: [
+      { who: 'Sir Cochlea', text: 'Mind the top half of this page, Rubric — it’s a whole garden hanging upside-down. Fold it down onto your side.', guest: 'cochlea', at: 'right' },
+      { who: 'The Pumice Wraith (passing)', text: 'Only the spotless endures. (somewhere above, paper scrapes)', guest: 'wraith', at: 'above', sfx: 'scrape' },
+      { who: 'Sir Cochlea', text: 'Ignore the scraping ghost in the ceiling. Probably. Pin things with Q and keep moving.', sfx: 'pin' },
+    ],
+  },
+  ch4intro: {
+    title: 'The Atlas of Folded Seas',
+    anchor: [3, 0],
+    steps: [
+      { who: 'Sir Cochlea', text: 'Charts! Rhumb lines! A diagonal crease can lie a waterfall down into a road. Physics, but sideways.', guest: 'cochlea', at: 'right' },
+      { who: 'Sir Cochlea', text: 'Something enormous is coiled along the margin warning. HIC SVNT DRACONES, indeed.', sfx: 'fold' },
+    ],
+  },
+  leviathanIntro: {
+    title: 'Leviathan of the Uncharted Edge',
+    anchor: [3, 4],
+    steps: [
+      { who: 'Sir Cochlea', text: 'Dive into the serpent’s inked spine and swim to its brass collar rings. Three rings, little blot — break them all!', guest: 'cochlea', at: 'right', sfx: 'roar' },
+      { who: 'Leviathan', text: 'HIC SVNT DRACONES. (Here be dragons — and one very soggy sprite.)', guest: null, sfx: 'fold' },
+    ],
+  },
+  ch5intro: {
+    title: 'The Horologium of Gold Leaf',
+    anchor: [4, 0],
+    steps: [
+      { who: 'Sir Cochlea', text: 'Midnight and gold leaf — the astronomy chapter. Chain your bursts sign to sign and the sky becomes a staircase.', guest: 'cochlea', at: 'right' },
+      { who: 'Sir Cochlea', text: '…Do you smell burning? No? Splendid. Probably nothing. (Moths drift past, far away, like sparks that learned wings.)', sfx: 'singeWarn' },
+    ],
+  },
+  ch6intro: {
+    title: 'The Palimpsest',
+    anchor: [5, 0],
+    steps: [
+      { who: 'Sir Cochlea', text: 'This is where Aldous scraped hardest. His doubts, his grief, his failing eyes — all erased to blank white. Fold it, Rubric.', guest: 'cochlea', at: 'right' },
+      { who: 'Under-Script', text: 'Press F and read what he tried to forget. Crossed-out lines are still lines.', guest: null, prompt: 'fold' },
+      { who: 'Aldous, scraped away', text: '“The eyes go first. Then the hand. God forgive the unfinished page.” — and under it, smaller: “Begin again.”', sfx: 'checkpoint' },
+    ],
+  },
+  wraithIntro: {
+    title: 'The Pumice Wraith',
+    anchor: [5, 4],
+    steps: [
+      { who: 'The Pumice Wraith', text: 'Little smudge. Little sin. I will make you clean.', guest: 'wraith', at: 'above', sfx: 'scrape' },
+      { who: 'Sir Cochlea', text: 'It believes smudges are sins! Flood its white shroud with red — strike, blot, strike again. Colour is mercy!', guest: 'cochlea', at: 'right' },
+    ],
+  },
+  wraithOutro: {
+    title: 'Refusal Made Revision',
+    anchor: [6, 0],
+    steps: [
+      { who: 'The Pumice Wraith', text: 'You… coloured me. The spotless… blooms?', guest: 'wraith', at: 'right' },
+      { who: 'Sir Cochlea', text: 'Blot your vermilion onto that pale shroud, Rubric — erasure into revision, by hand!', prompt: 'blot', act: 'floodWraith' },
+      { who: 'The Pumice Wraith', text: 'Then take my knife. Cut the burnt edges clean, and let the flawed book live.', sfx: 'checkpoint' },
+    ],
+  },
+  ch7intro: {
+    title: 'The Apocalypse of Embers',
+    anchor: [6, 0],
+    steps: [
+      { who: 'Sir Cochlea', text: 'The fire is at the heart of the book now. Hares! Moths! Everyone who ever cheered for the red blot — margins, to arms!', guest: 'cochlea', at: 'right', sfx: 'roar' },
+      { who: 'Margin Hares', text: '(trumpets! a fanfare of extremely timely rabbits, cheering you upward)', guest: 'hares', at: 'left', sfx: 'bell' },
+      { who: 'Rubric', text: 'Light the seven signature anchors and bind the Codex. CLIMB. (Press Space to advance.)', guest: null },
+    ],
+  },
+  swarmIntro: {
+    title: 'The Cinder-Moth Swarm',
+    anchor: [6, 4],
+    steps: [
+      { who: 'Sir Cochlea', text: 'Seven anchors, one burning spine, and a sky full of lace moths. Light them all before the surge arrives — CLIMB!', guest: 'cochlea', at: 'right', sfx: 'roar' },
+      { who: 'Cinder-Moth Swarm', text: 'Taste of candle… taste of ending…', guest: 'wraith', at: 'above', sfx: 'singeWarn' },
+    ],
+  },
+  finale: {
+    title: 'The Binding of the Codex',
+    anchor: [7, 0],
+    steps: [
+      { who: 'Sir Cochlea', text: 'The seven Colophons hum along the spine. Stitch them home with your nib — flick X at the glow, like sewing light.', guest: 'cochlea', at: 'right', prompt: 'nib', act: 'stitch' },
+      { who: 'Every Marginalia Creature', text: 'Ink pours from every margin — hares, snails, star-wheels, one reformed ghost — and the fire drowns in colour.', sfx: 'burst' },
+    ],
+  },
+  inkHeart: {
+    title: 'A Signature in Vermilion',
+    anchor: [7, 1],
+    steps: [
+      { who: 'Sir Cochlea', text: 'Dawn. Aldous wakes, turns the miraculous pages, and smiles at last. One blank space remains beside his name, Rubric. Yours.', guest: 'cochlea', at: 'right' },
+      { who: 'Rubric', text: 'Stamp your mark — press V to blot a tiny vermilion heart beside the signature.', prompt: 'blot', act: 'stampHeart' },
+      { who: 'The Folio', text: 'He signs. You sign. The book is unbound — and, impossibly, finished.', sfx: 'seal' },
+    ],
+  },
+};
+
+// Which scenes queue when a spread begins (scene ids, in order).
+function scenesForSpread(save, ci, si, spread) {
+  const seen = (id) => !!save.seenCutscenes?.[id];
+  const out = [];
+  if (ci === 0 && si === 0) { if (!seen('prologue')) out.push('prologue'); if (!seen('rescue')) out.push('rescue'); }
+  if (spread?.id === '1-5' && !seen('ch1end')) out.push('ch1end');
+  if (ci === 1 && si === 0 && !seen('ch2intro')) out.push('ch2intro');
+  if (spread?.boss === 'chimera' && !seen('chimeraIntro')) out.push('chimeraIntro');
+  if (ci === 2 && si === 0 && !seen('ch3intro')) out.push('ch3intro');
+  if (ci === 3 && si === 0 && !seen('ch4intro')) out.push('ch4intro');
+  if (spread?.boss === 'leviathan' && !seen('leviathanIntro')) out.push('leviathanIntro');
+  if (ci === 4 && si === 0 && !seen('ch5intro')) out.push('ch5intro');
+  if (ci === 5 && si === 0 && !seen('ch6intro')) out.push('ch6intro');
+  if (spread?.boss === 'wraith' && !seen('wraithIntro')) out.push('wraithIntro');
+  if (ci === 6 && si === 0) { if (!seen('wraithOutro')) out.push('wraithOutro'); if (!seen('ch7intro')) out.push('ch7intro'); }
+  if (spread?.boss === 'swarm' && !seen('swarmIntro')) out.push('swarmIntro');
+  if (ci === 7 && si === 0 && !seen('finale')) out.push('finale');
+  if (spread?.id === 'E-2' && !seen('inkHeart')) out.push('inkHeart');
+  return out;
+}
+
+__exports["CUTSCENES"] = CUTSCENES;
+__exports["scenesForSpread"] = scenesForSpread;
+};
+__mods["src/story/gallery.js"] = function (__exports, __require) {
+// Sir Cochlea's Illustrated Gallery dossiers (GDD §15): one entry per chapter,
+// unlocked every 5 Gold-Leaf Seals collected campaign-wide.
+const GALLERY = [
+  { chapter: 1, need: 0, title: 'On Snails, Knights', text: 'Specimen: one (1) knight, spiral-shelled, helm crooked by honest service. Hobbies: pointing. Weakness: vines, expectations. Rating: flawless.' },
+  { chapter: 2, need: 5, title: 'On Hares, Trumpeting', text: 'The trumpet hare plays a single note, forever, at volume. Critics agree: the note is excellent. The hare has never once been asked to stop.' },
+  { chapter: 3, need: 10, title: 'On Aldous’s Garden', text: 'Botanical notes, morning dew version. Everything blooms twice if you fold it correctly. The gardener disputes this; the garden does not care.' },
+  { chapter: 4, need: 15, title: 'On Dragons, Cartographic', text: '“Here be dragons” is not a warning. It is a filing system. The Leviathan has been politely coiled in the margin for six hundred years.' },
+  { chapter: 5, need: 20, title: 'On Gold Leaf, Conductive', text: 'Gold leaf at 24 karat carries a burst like a gossip carries news: faster than polite, straight to the point. Do not lick the astrolabe.' },
+  { chapter: 6, need: 25, title: 'On Erasure, Tenderly', text: 'Every scraped page keeps a shadow of what it was. Aldous erased his grief; the grief kept excellent posture and became architecture.' },
+  { chapter: 7, need: 30, title: 'On Moths, Cinder', text: 'The swarm is not evil. It is a candle that learned to fly by reading too much apocalypse. Feed it dawn instead.' },
+  { chapter: 8, need: 35, title: 'On Completion, Vermilion', text: 'Final dossier. The book is finished, the margins are full, and one small red signature sits beside the monk’s. Case closed. Knight, retired-ish.' },
+];
+
+__exports["GALLERY"] = GALLERY;
+};
 __mods["src/ui/ui.js"] = function (__exports, __require) {
 // DOM screens, chapter grid, HUD, settings, toasts and page-turn transitions.
 const { CHAPTERS, ROMAN } = __require("src/game/chapters.js");
 const { spreadSealCount, spreadVialCount, totalCollected, isChapterUnlocked, chapterComplete } = __require("src/game/save.js");
+const { CUTSCENES } = __require("src/story/cutscenes.js");
+const { GALLERY } = __require("src/story/gallery.js");
+const { playtestTotals, playtestMarkdown, fmtPlay } = __require("src/game/playtest.js");
 
 class UI {
   constructor({ onAction, onSettings }) {
@@ -4758,7 +5773,7 @@ class UI {
     for (const b of document.querySelectorAll('[data-action]')) {
       b.addEventListener('click', (e) => { e.preventDefault(); this.onAction(b.dataset.action, b); });
     }
-    for (const id of ['master', 'music', 'sfx', 'mute', 'shake', 'motion', 'colorblind', 'pips', 'invincible', 'hints', 'fold']) {
+    for (const id of ['master', 'music', 'sfx', 'mute', 'shake', 'motion', 'colorblind', 'pips', 'invincible', 'hints', 'fold', 'speed', 'imprint', 'crease', 'playtest']) {
       const input = this.el(`set-${id}`);
       if (input) input.addEventListener('input', () => this.onSettings(this.readSettings()));
     }
@@ -4772,6 +5787,25 @@ class UI {
     this.el('pause-badge').classList.toggle('hidden', name !== 'paused');
   }
   hud(on) { this.hudEl.classList.toggle('on', !!on); }
+
+  refreshRemapLabels(bindings) {
+    const pretty = (c) => c.replace('Key', '').replace('Arrow', '').replace('Left', 'L').replace('Right', 'R');
+    for (const [a, codes] of Object.entries(bindings || {})) {
+      const el = this.el(`remap-${a}`);
+      if (el) el.textContent = codes.map(pretty).join(' / ');
+    }
+  }
+
+  cutscene(on) {
+    for (const id of ['letterbox-top', 'letterbox-bottom']) this.el(id)?.classList.toggle('hidden', !on);
+    this.el('cutscene-box')?.classList.toggle('hidden', !on);
+    if (!on) { const t = this.el('cutscene-text'); if (t) t.textContent = ''; }
+  }
+  cutsceneLine(who, text, hint) {
+    const w = this.el('cutscene-who'); if (w) w.textContent = who || '';
+    const t = this.el('cutscene-text'); if (t) t.textContent = text || '';
+    const h = this.el('cutscene-hint'); if (h) h.textContent = hint || 'Space / X ❯';
+  }
 
   fade(on, ms = 380) {
     const f = this.el('fade');
@@ -4797,8 +5831,9 @@ class UI {
     const { seals, vials, maxSeals, maxVials } = totalCollected(save, CHAPTERS);
     const pages = Object.keys(save.completed).length;
     const total = CHAPTERS.reduce((n, c) => n + c.spreads.length, 0);
+    const colo = (save.colophons || []).length;
     this.el('title-progress').textContent = pages
-      ? `${pages}/${total} spreads restored · ${seals}/${maxSeals} seals · ${vials}/${maxVials} vials`
+      ? `${pages}/${total} spreads restored · ${seals}/${maxSeals} seals · ${vials}/${maxVials} vials · Colophons ${'✦'.repeat(colo)}${'✧'.repeat(Math.max(0, 7 - colo))}`
       : 'No pages restored yet.';
     const cont = this.el('btn-continue');
     if (cont) cont.disabled = pages === 0 && !save.seenIntro;
@@ -4843,7 +5878,52 @@ class UI {
       grid.appendChild(card);
     }
     const { seals, vials, maxSeals, maxVials } = totalCollected(save, CHAPTERS);
-    this.el('chapter-totals').textContent = `${seals}/${maxSeals} seals · ${vials}/${maxVials} vials · ${Object.keys(save.completed).length} spreads restored`;
+    this.el('chapter-totals').textContent = `${seals}/${maxSeals} seals · ${vials}/${maxVials} vials · ${Object.keys(save.completed).length} spreads restored · medals ${'✦'.repeat((save.medals || []).length)}`;
+    const apo = this.el('btn-apocrypha');
+    if (apo) { apo.disabled = seals < 35; apo.textContent = save.apocryphaDone ? 'Apocrypha ✦ beaten' : `Apocrypha · ${seals}/35 seals`; }
+    // Cutscene replay shelf (seen scenes only).
+    const shelf = this.el('scene-replay');
+    if (shelf) {
+      const seen = Object.entries(CUTSCENES).filter(([id]) => save.seenCutscenes?.[id]);
+      shelf.innerHTML = seen.length ? `<span class="smallcaps">Scenes:</span> ` : '';
+      for (const [id, sc] of seen) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'rubric-btn small'; b.textContent = sc.title;
+        b.addEventListener('click', () => this.onAction('replay-scene', id));
+        shelf.appendChild(b);
+      }
+    }
+    // Sir Cochlea's Illustrated Gallery.
+    const gal = this.el('gallery-list');
+    if (gal) {
+      gal.innerHTML = `<div class="smallcaps">Sir Cochlea’s Illustrated Gallery — ${seals} seals</div>` + GALLERY.map((g) => {
+        const unlocked = seals >= g.need;
+        return `<article class="gallery-card${unlocked ? '' : ' locked'}"><h4>${unlocked ? g.title : '???'}</h4><p>${unlocked ? g.text : `Unlocks at ${g.need} seals. The knight is drawing it now.`}</p></article>`;
+      }).join('');
+    }
+  }
+
+  /** Temporary playtest tally: running table of deaths/time/levels + export controls. */
+  buildPlaytest(pt, enabled) {
+    const box = this.el('playtest-panel');
+    if (!box) return;
+    if (enabled === false) { box.innerHTML = '<div class="smallcaps">Playtest log is off (Settings → Playtest log).</div>'; return; }
+    const t = playtestTotals(pt || { entries: {} });
+    const rows = t.entries.map((e) => `<tr><td>${e.id}</td><td class="pt-title">${String(e.title).replace(/</g, '&lt;')}</td><td>${e.completed ? '✓' : '…'}</td><td>${e.deaths || 0}</td><td>${fmtPlay(e.seconds)}</td><td>${e.attempts || 1}</td></tr>`).join('');
+    box.innerHTML = `
+      <div class="pt-head">
+        <div><b>Playtest log</b> <span class="smallcaps">(temporary · saved to ~/.rubric-folio/)</span></div>
+        <div class="pt-actions">
+          <button type="button" class="rubric-btn small primary" data-pt-action="finish-playtest">${pt.finishedAt ? 'Finish again &amp; re-export' : 'Finish &amp; export report'}</button>
+          <button type="button" class="rubric-btn small" data-pt-action="download-playtest">Download table</button>
+          <button type="button" class="rubric-btn small" data-pt-action="reset-playtest">Reset log</button>
+        </div>
+      </div>
+      <table class="pt-table"><thead><tr><th>Spread</th><th>Title</th><th>Done</th><th>Deaths</th><th>Time</th><th>Tries</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="6" class="pt-empty">No attempts logged yet — play a spread and come back.</td></tr>'}</tbody>
+      <tfoot><tr><td colspan="2"><b>Totals</b></td><td>${t.levelsDone}/${t.levelsSeen}</td><td>${t.deaths}</td><td>${fmtPlay(t.seconds)}</td><td></td></tr></tfoot></table>
+      ${pt.finishedAt ? `<div class="pt-finished">Report finalized ${new Date(pt.finishedAt).toLocaleString()} · written to <code>~/.rubric-folio/playtest.md</code>, <code>playtest.csv</code>, <code>playtest.json</code></div>` : ''}`;
+    for (const b of box.querySelectorAll('[data-pt-action]')) b.addEventListener('click', (e) => { e.preventDefault(); this.onAction(b.dataset.ptAction, b); });
   }
 
   intro({ chapter, spread, roman, note }) {
@@ -4885,11 +5965,11 @@ class UI {
     this.show('spread');
   }
 
-  chapterComplete({ chapter, roman, seals, sealsMax, vials, vialsMax, last }) {
+  chapterComplete({ chapter, roman, seals, sealsMax, vials, vialsMax, last, medal }) {
     this.el('chapter-complete-roman').textContent = roman;
     this.el('chapter-complete-name').textContent = chapter.name;
     this.el('chapter-complete-blurb').textContent = chapter.blurb || '';
-    this.el('chapter-complete-stats').textContent = `${seals}/${sealsMax} seals · ${vials}/${vialsMax} vials`;
+    this.el('chapter-complete-stats').textContent = `${seals}/${sealsMax} seals · ${vials}/${vialsMax} vials${medal ? ' · ✦ Master Illuminator (no assists, under par)' : ''}`;
     this.el('btn-next-chapter').textContent = last ? 'Close the Folio' : 'Turn to the Next Chapter';
     this.show('chapter');
   }
@@ -4910,6 +5990,7 @@ class UI {
     set('master', s.master); set('music', s.music); set('sfx', s.sfx); set('mute', s.mute);
     set('shake', s.screenShake); set('motion', s.reduceMotion); set('colorblind', s.colorblind);
     set('pips', s.extraPips); set('invincible', s.invincible); set('hints', s.hints); set('fold', s.foldMode);
+    set('speed', s.gameSpeed ?? 1); set('imprint', s.imprintLong); set('crease', s.creaseGuide !== false); set('playtest', s.playtestLog !== false);
     this.updateOutputs(s);
   }
   readSettings() {
@@ -4919,14 +6000,18 @@ class UI {
       mute: get('mute').checked, screenShake: get('shake').checked, reduceMotion: get('motion').checked,
       colorblind: get('colorblind').checked, extraPips: get('pips').checked, invincible: get('invincible').checked,
       hints: get('hints').checked, foldMode: get('fold').value,
+      gameSpeed: Number(get('speed')?.value ?? 1), imprintLong: get('imprint')?.checked ?? false,
+      creaseGuide: get('crease')?.checked ?? true, playtestLog: get('playtest')?.checked ?? true,
     };
   }
   updateOutputs(s) {
     for (const id of ['master', 'music', 'sfx']) { const o = this.el(`out-${id}`); if (o) o.textContent = `${Math.round((s[id] ?? 0) * 100)}%`; }
+    const sp = this.el('out-speed'); if (sp) sp.textContent = `${Math.round((s.gameSpeed ?? 1) * 100)}%`;
   }
 
   setHud(world, chapter, spread, elapsed, spreadIndex, spreadTotal) {
-    this.el('hud-chapter').textContent = chapter.tutorial ? 'Tutorial' : `Chapter ${ROMAN[CHAPTERS.indexOf(chapter)] || ''} · ${chapter.name}`;
+    const cidx = CHAPTERS.indexOf(chapter);
+    this.el('hud-chapter').textContent = chapter.tutorial ? 'Tutorial' : cidx >= 0 ? `Chapter ${ROMAN[cidx] || ''} · ${chapter.name}` : chapter.name;
     this.el('hud-spread').textContent = `${spread.id} · ${spread.title}  (${spreadIndex + 1}/${spreadTotal})`;
     const sealsMax = spreadSealCount(spread), vialsMax = spreadVialCount(spread);
     this.el('hud-seals').textContent = `${world.sealsTaken}/${sealsMax}`;
@@ -5026,6 +6111,8 @@ class Crease {
     const y0 = Math.min(pts[0][1], pts[1][1]), y1 = Math.max(pts[0][1], pts[1][1]);
     return { ...r, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
+  /** Unit vector pointing INTO `side` (the direction the lifted page travels when folding onto it). */
+  travelDir(side) { const s = side === 1 ? 1 : -1; return [this.n[0] * s + 0, this.n[1] * s + 0]; }
   /** Signed distance of a point from the crease line (px). */
   distancePx(x, y) { return (x - this.px) * this.n[0] + (y - this.py) * this.n[1]; }
   /** Canvas transform [a,b,c,d,e,f] that squashes along the crease normal by factor s (s=1 identity, s=-1 reflection). */
@@ -5056,8 +6143,16 @@ class Crease {
  *   a failed flip (no legal squirt) --> jam (bounce back, never crush)
  * `active` is the single source of truth for "is the mirrored layer currently solid/diveable?".
  */
-class FoldState {
-  constructor() { this.reset(); }
+
+/** Where the page will travel for the *next* fold action, given the current phase.
+ *  flat/folding -> onto the home side; folded/unfolding -> back away to the far side.
+ *  Keyed off phase so the arrow never flips at the 50% collision switch. */
+function foldTravelDir(crease, state, homeSide) {
+  const away = state === 'folded' || state === 'unfolding';
+  return away ? crease.travelDir(1 - homeSide) : crease.travelDir(homeSide);
+}
+
+class FoldState {  constructor() { this.reset(); }
   reset() {
     this.state = 'flat'; this.t = 0; this.homeSide = 0; this.active = false;
     this.vaultT = 99; this.jamFrom = null; this.snap = 0;
@@ -5095,6 +6190,7 @@ class FoldState {
 }
 
 __exports["Crease"] = Crease;
+__exports["foldTravelDir"] = foldTravelDir;
 __exports["FoldState"] = FoldState;
 };
 __mods["src/world/fx.js"] = function (__exports, __require) {
@@ -5224,12 +6320,13 @@ __mods["src/world/level.js"] = function (__exports, __require) {
 //   S  Ink-Snail      T  Trumpet Hare      H  Halberdier charger     B  Iron-Gall Beetle
 //   D  Compass Spider Q  Astrolabe Cherub  M  Eraser Mite            F  Ember Moth
 //   K  Gold-Leaf Seal V  Pigment Vial      b  Bounce Blossom         L  Brass Bell
-//   n  Sir Cochlea note (uses def.note text)
+//   n  Sir Cochlea note (uses def.note text)   s  Strikethrough crumble platform
+// Regions (def.regions): {type:'blight',x,y,w,h} Eraser Blight (tiles); {type:'surge'|'updraft',...}
 const { T, TILE, CELLS_PER_TILE } = __require("src/core/config.js");
 
 const CHAR_TILE = {
   '#': T.SOLID, R: T.RULER, G: T.GOLD, '=': T.ONEWAY, '^': T.THORN,
-  A: T.ACID, I: T.INKSOLID, U: T.UNDERS, X: T.CHAR,
+  A: T.ACID, I: T.INKSOLID, U: T.UNDERS, X: T.CHAR, s: T.CRUMBLE,
 };
 
 const ENTITY_CHARS = 'STHBDQMFKVbLn';
@@ -5316,10 +6413,11 @@ const { Snail, Hare, Charger, Beetle, Spider, Cherub, Mite, Moth, Bouncer, Bell,
 const { Projectile } = __require("src/entities/projectiles.js");
 const { Chimera, Leviathan, Wraith, CinderSwarm } = __require("src/entities/bosses.js");
 const { Player, HW, HH } = __require("src/entities/player.js");
+const { seedRand, rand } = __require("src/core/rng.js");
 
 const DEFAULT_SETTINGS = {
   imprintMult: 1, extraPips: false, invincible: false, foldMode: 'toggle',
-  colorblind: false, screenShake: true, reduceMotion: false,
+  colorblind: false, screenShake: true, reduceMotion: false, creaseGuide: true,
 };
 const DEFAULT_ABILITIES = { fold: true, blot: false, pins: 0, unders: false };
 
@@ -5335,6 +6433,7 @@ class World {
     this.abilities = { ...DEFAULT_ABILITIES, ...(ctx.abilities || {}) };
     this.settings = { ...DEFAULT_SETTINGS, ...(ctx.settings || {}) };
     this.listener = ctx.listener || null;
+    if (ctx.seed != null) seedRand(ctx.seed);
     const lv = parseLevel(def);
     if (lv.errors.length) throw new Error(`Level ${def.id}: ${lv.errors.join('; ')}`);
     this.w = lv.w; this.h = lv.h; this.tiles = lv.tiles; this.pxW = lv.w * TILE; this.pxH = lv.h * TILE;
@@ -5400,6 +6499,12 @@ class World {
 
     this.projectiles = [];
     this.time = 0; this.completed = false; this.activeNote = null; this.deaths = 0; this.peek = false;
+    this.hitstop = 0; this.guest = null; this.heartStamp = null;
+    this.crumbles = new Map();
+    for (let ty = 0; ty < lv.h; ty++) for (let tx = 0; tx < lv.w; tx++) {
+      if (lv.tiles[ty * lv.w + tx] === T.CRUMBLE) this.crumbles.set(`${tx},${ty}`, { tx, ty, state: 'idle', timer: 0 });
+    }
+    this.blights = (def.regions || []).filter((r) => r.type === 'blight').map((r) => ({ ...r, grow: 0, growMax: (r.growMax ?? 2) * TILE, eatT: 0 }));
     this.wantUnfold = false; this.visited = false;
     this.sealsTaken = 0; this.vialTaken = false;
   }
@@ -5413,19 +6518,35 @@ class World {
     if (ty < 0 || ty >= this.h) return T.EMPTY;
     return this.tiles[ty * this.w + tx];
   }
+  crumbleGone(tx, ty) { const c = this.crumbles?.get(`${tx},${ty}`); return !!c && c.state === 'gone'; }
+  crumbleShake(tx, ty) { const c = this.crumbles?.get(`${tx},${ty}`); return c?.state === 'shaking' ? Math.sin(this.time * 70) * 1.6 : 0; }
+  inBlight(tx, ty) {
+    if (!this.blights?.length) return false;
+    for (const b of this.blights) {
+      const growT = Math.floor(b.grow / TILE);
+      if (tx >= b.x && tx < b.x + b.w + growT && ty >= b.y && ty < b.y + b.h) return true;
+    }
+    return false;
+  }
+
   tileAt(tx, ty) {
     if (tx < 0 || tx >= this.w) return T.SOLID;
     if (ty < 0 || ty >= this.h) return T.EMPTY;
     const f = this.fold, raw = this.tiles[ty * this.w + tx];
     const side = this.crease.sideOfTile(tx, ty);
     let t = raw;
-    if (raw === T.UNDERS) t = (f.active && side === f.homeSide) ? T.SOLID : T.EMPTY;
-    if (!f.active) return t;
+    if (raw === T.UNDERS) t = ((f.active && side === f.homeSide) || this.inBlight(tx, ty)) ? T.SOLID : T.EMPTY;
+    if (!f.active) {
+      if (t === T.CRUMBLE) return this.crumbleGone(tx, ty) ? T.EMPTY : T.SOLID;
+      return t;
+    }
     if (side !== f.homeSide) return T.PAPER;
     const [mx, my] = this.crease.reflectTile(tx, ty);
     let m = (mx < 0 || my < 0 || mx >= this.w || my >= this.h) ? T.EMPTY : this.tiles[my * this.w + mx];
     if (m === T.UNDERS) m = T.SOLID;
-    return rank(m) > rank(t) ? m : t;
+    const out = rank(m) > rank(t) ? m : t;
+    if (out === T.CRUMBLE) return this.crumbleGone(tx, ty) ? T.EMPTY : T.SOLID;
+    return out;
   }
   inkAtPx(x, y) {
     const f = this.fold, ink = this.ink;
@@ -5492,6 +6613,24 @@ class World {
       f.begin(this.crease.sideOfPx(p.x, p.y)); this.foldBurn = 0; this.singeWarned = false;
       this.emit('foldStart');
     } else if (f.state === 'folded') { f.beginUnfold(); this.foldBurn = 0; this.emit('foldStart'); }
+  }
+  /** Landing preview (hold Peek): tiles on the lifted side mirrored onto the player's side. */
+  foldPreview() {
+    if (!this.abilities.fold || this.fold.state !== 'flat') return [];
+    const c = this.pickCrease();
+    const home = c.sideOfPx(this.player.x, this.player.y);
+    const out = [], seen = new Set();
+    for (let ty = 0; ty < this.h; ty++) for (let tx = 0; tx < this.w; tx++) {
+      if (!isSolidTile(this.rawTile(tx, ty))) continue;
+      if (c.sideOfTile(tx, ty) === home) continue;
+      const [mx, my] = c.reflectTile(tx, ty);
+      if (mx < 0 || my < 0 || mx >= this.w || my >= this.h) continue;
+      if (isSolidTile(this.tileAt(mx, my))) continue;
+      const k = `${mx},${my}`;
+      if (seen.has(k)) continue;
+      seen.add(k); out.push({ tx: mx, ty: my });
+    }
+    return out;
   }
   canVault(p) {
     return this.abilities.fold && this.fold.vaultOpen && Math.abs(this.crease.distancePx(p.x, p.y)) <= PHYS.VAULT_DIST;
@@ -5571,9 +6710,12 @@ class World {
   // ---------- nib ----------
   nibStrike(p, rect, dir) {
     if (p.nibHit) return;
+    // A landed forward flick carries Rubric a step forward (momentum reward on connect).
+    const lunge = () => { if (dir === 'fwd') p.vx = Math.max(-370, Math.min(370, p.vx + p.facing * 65)); };
+    // Interactive targets (threads, bells, projectiles) may all resolve in one swing.
     if (dir !== 'down') for (const t of this.threads) {
       if (!t.cut && overlap(rect, t.rect)) {
-        t.cut = true; p.nibHit = true; this.emit('snip');
+        t.cut = true; lunge(); this.hitstop = Math.max(this.hitstop, 0.03); this.emit('snip');
         for (const g of this.gates) if (g.id === t.target) g.open = true;
         this.fx.burst(t.x + 4, rect.y, 8, { color: '#c9b78a', speed: 90, grav: 200 });
       }
@@ -5581,19 +6723,22 @@ class World {
     if (dir !== 'down') for (const b of this.bells) {
       const r = this.effRect(b);
       if (b.ring <= 0 && overlap(rect, r)) {
-        b.ring = 1.1; p.nibHit = true; this.emit('bell');
+        b.ring = 1.1; lunge(); this.hitstop = Math.max(this.hitstop, 0.03); this.emit('bell');
         for (const g of this.gates) if (g.id === b.target) g.open = true;
         this.fx.burst(r.x + 10, r.y, 12, { color: '#d9a82b', speed: 140, grav: 80 });
       }
     }
     if (dir !== 'down') for (const pr of this.projectiles) {
-      if (!pr.dead && pr.kind !== 'sweep' && overlap(rect, pr.rect)) {
-        pr.dead = true; p.nibHit = true; this.emit('snipe');
-        this.fx.burst(pr.x, pr.y, 8, { color: pr.color, speed: 110, grav: 100, size: 2.5 });
+      if (!pr.dead && !pr.deflected && pr.kind !== 'sweep' && overlap(rect, pr.rect)) {
+        // Deflect: send it back the way it came instead of deleting it.
+        pr.vx = -pr.vx * 1.25; pr.vy = pr.kind === 'ember' ? -Math.abs(pr.vy) * 0.6 - 60 : -pr.vy * 0.8;
+        pr.deflected = true; pr.life = Math.max(pr.life, 2.5); pr.color = '#ffd24a';
+        lunge(); this.hitstop = Math.max(this.hitstop, 0.04); this.emit('snipe');
+        this.fx.burst(pr.x, pr.y, 10, { color: pr.color, speed: 150, grav: 100, size: 2.5 });
       }
     }
     if (this.boss && !this.boss.defeated) for (const wp of this.boss.weakpoints()) {
-      if (overlap(rect, wp)) { if (this.boss.hit(this, wp)) { p.nibHit = true; if (dir === 'down') p.pogo(); } return; }
+      if (overlap(rect, wp)) { if (this.boss.hit(this, wp)) { p.nibHit = true; this.hitstop = Math.max(this.hitstop, 0.05); if (dir === 'down') p.pogo(); else p.nibHit = false; } return; }
     }
     const all = [...this.snails, ...this.hares, ...this.chargers, ...this.beetles, ...this.spiders, ...this.cherubs, ...this.mites, ...this.moths];
     for (const e of all) {
@@ -5605,13 +6750,14 @@ class World {
         e.clang = 0.25; p.nibHit = true; this.emit('clang'); return;
       }
       if (e instanceof Moth && !e.dim && dir === 'down') { p.die(); return; }
-      if (dir === 'down') { this.killEnemy(e); p.pogo(); this.emit('pogo'); return; }
+      if (dir === 'down') { this.killEnemy(e); p.pogo(); this.emit('pogo'); return; } lunge();
       if (e instanceof Spider || e instanceof Mite || e instanceof Hare || e instanceof Charger || e instanceof Beetle || (e instanceof Moth && !e.dim)) { this.killEnemy(e); p.nibHit = true; this.emit('snip'); return; }
       e.hurtT = 0.9; p.nibHit = true; this.emit('clang');
       this.fx.burst(r.x + r.w / 2, r.y + r.h / 2, 6, { color: '#d9a82b', speed: 90, size: 2 });
       return;
     }
     if (dir === 'down') {
+      for (const s of this.seals) if (!s.taken && overlap(rect, s.rect)) { p.pogo(); this.emit('pogo'); this.hitstop = Math.max(this.hitstop, 0.035); return; }
       for (let ty = Math.floor(rect.y / TILE); ty <= Math.floor((rect.y + rect.h) / TILE); ty++)
         for (let tx = Math.floor(rect.x / TILE); tx <= Math.floor((rect.x + rect.w) / TILE); tx++)
           if (isHazardTile(this.tileAt(tx, ty))) { p.pogo(); this.emit('pogo'); this.fx.burst(p.x, p.y + HH, 6, { color: '#d9a82b', speed: 120 }); return; }
@@ -5620,6 +6766,7 @@ class World {
   killEnemy(e) {
     if (!e.alive) return;
     e.alive = false;
+    this.hitstop = Math.max(this.hitstop, 0.045);
     this.emit('enemyDown');
     this.fx.burst(e.cx, e.cy, 16, { color: '#1b1410', speed: 170, size: 3, life: 0.7 });
   }
@@ -5765,11 +6912,46 @@ class World {
     this.winds = this.winds.filter((wd) => wd.life > 0);
   }
 
+  updateCrumbles(dt) {
+    if (!this.crumbles.size) return;
+    const p = this.player;
+    if (p.state !== 'dead' && p.state !== 'dive') {
+      const ty = Math.floor((p.y + HH + 3) / TILE);
+      for (const px of [p.x - 8, p.x, p.x + 8]) {
+        const c = this.crumbles.get(`${Math.floor(px / TILE)},${ty}`);
+        if (c && c.state === 'idle') { c.state = 'shaking'; c.timer = 0.6; this.emit('crumbleWarn'); }
+      }
+    }
+    for (const c of this.crumbles.values()) {
+      if (c.state === 'idle') continue;
+      c.timer -= dt;
+      if (c.state === 'shaking' && c.timer <= 0) { c.state = 'gone'; c.timer = 3.0; this.emit('crumble'); this.player.y -= 0; }
+      else if (c.state === 'gone' && c.timer <= 0) { c.state = 'idle'; if (this.playerOverlapsCrumble(c)) this.squirtPlayer(); }
+    }
+  }
+  playerOverlapsCrumble(c) {
+    const p = this.player;
+    return Math.abs(p.x - (c.tx * TILE + 16)) < 26 && Math.abs(p.y + HH - c.ty * TILE) < 34;
+  }
+  updateBlights(dt) {
+    for (const b of this.blights) {
+      b.grow = Math.min(b.growMax, b.grow + dt * 5);
+      b.eatT -= dt;
+      if (b.eatT <= 0) {
+        b.eatT = 0.45;
+        const cx = (b.x + b.w / 2) * TILE, cy = (b.y + b.h / 2) * TILE;
+        this.ink.eraseCircle(cx, cy, Math.max(b.w, b.h) * TILE * 0.55);
+        this.fx.burst(cx + (rand() - 0.5) * b.w * TILE, cy + (rand() - 0.5) * b.h * TILE, 3, { color: '#cfcabb', speed: 24, grav: -10, life: 0.8 });
+      }
+    }
+  }
+
   update(dt, input) {
+    if (this.hitstop > 0) { this.hitstop -= dt; this.fx.update(dt * 0.25); return; }
     this.time += dt;
     const f = this.fold, p = this.player;
     if (input.pressed('jump')) p.buffer = PHYS.BUFFER;
-    this.peek = input.down('peek');
+    this.peek = input.down('preview') || input.down('peek');
     if (!this.completed && p.state !== 'dead') {
       if (this.settings.foldMode === 'hold') {
         if (input.pressed('fold') && f.state === 'flat') this.toggleFold();
@@ -5812,6 +6994,8 @@ class World {
     this.updateSurge(dt);
     this.ink.update(dt);
     this.fx.update(dt);
+    this.updateCrumbles(dt);
+    this.updateBlights(dt);
     if (p.state !== 'dead') this.checkTriggers();
   }
 }

@@ -1,6 +1,7 @@
 // Plain-data entities. Each knows how to reset itself; behaviour that needs the world is in update(world, dt).
 // `side` is the crease side an object lives on (0/1). While the page is folded, objects on the lifted side
 // are interacted with at their MIRRORED position (see World.effRect).
+import { rand } from '../core/rng.js';
 import { TILE, PHYS } from '../core/config.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -10,7 +11,7 @@ class Enemy {
     this.w = w; this.h = h;
     this.x = tx * TILE + (TILE - w) / 2;
     this.y = fly ? ty * TILE + (TILE - h) / 2 : (ty + 1) * TILE - h;
-    this.alive = true; this.hurtT = 0; this.t = Math.random() * 3;
+    this.alive = true; this.hurtT = 0; this.t = rand() * 3;
     this.home = { x: this.x, y: this.y };
   }
   reset() { this.x = this.home.x; this.y = this.home.y; this.alive = true; this.hurtT = 0; }
@@ -39,7 +40,7 @@ export class Snail extends Enemy {      // Ink-Snail Lancer: front is lethal, sh
 export class Hare extends Enemy {       // Trumpet Hare: fires musical-note projectiles along a staff line
   constructor(tx, ty) {
     super(tx, ty, 30, 40);
-    this.dir = -1; this.fireT = 1.2 + Math.random(); this.blink = 0;
+    this.dir = -1; this.fireT = 1.2 + rand(); this.blink = 0;
   }
   reset() { super.reset(); this.fireT = 1.2; this.blink = 0; }
   update(world, dt) {
@@ -116,7 +117,7 @@ export class Spider extends Enemy {     // Compass Spider: walks a tight arc, dr
 export class Cherub extends Enemy {     // Astrolabe Cherub: puffs rhythmic wind gusts along a channel
   constructor(tx, ty) {
     super(tx, ty, 30, 30, true);
-    this.baseX = this.x; this.baseY = this.y; this.gust = 0; this.gustAdded = false; this.cycle = Math.random() * 3; this.dir = -1;
+    this.baseX = this.x; this.baseY = this.y; this.gust = 0; this.gustAdded = false; this.cycle = rand() * 3; this.dir = -1;
   }
   reset() { super.reset(); this.gust = 0; this.gustAdded = false; this.cycle = 0; }
   update(world, dt) {
@@ -155,7 +156,7 @@ export class Mite extends Enemy {       // Eraser Mite: eats Blotted Imprints / 
 export class Moth extends Enemy {       // Ember Moth: lethal while bright; safe to pogo during the dim cycle
   constructor(tx, ty) {
     super(tx, ty, 26, 20, true);
-    this.baseX = this.x; this.baseY = this.y; this.phase = Math.random() * 6.28;
+    this.baseX = this.x; this.baseY = this.y; this.phase = rand() * 6.28;
   }
   reset() { super.reset(); this.phase = 0; }
   update(world, dt) {
@@ -189,7 +190,7 @@ export class Bell {                     // Brass Bell: a forward Nib flick rings
 export class Seal {                     // Gold-Leaf Seal collectible
   constructor(tx, ty) {
     this.x = tx * TILE + 6; this.y = ty * TILE + 6; this.w = 20; this.h = 20;
-    this.taken = false; this.bob = Math.random() * 6.28;
+    this.taken = false; this.bob = rand() * 6.28;
   }
   reset() { this.taken = false; }
   get rect() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
@@ -198,7 +199,7 @@ export class Seal {                     // Gold-Leaf Seal collectible
 export class Vial {                     // Pigment Vial collectible
   constructor(tx, ty) {
     this.x = tx * TILE + 7; this.y = ty * TILE + 3; this.w = 18; this.h = 26;
-    this.taken = false; this.bob = Math.random() * 6.28;
+    this.taken = false; this.bob = rand() * 6.28;
   }
   reset() { this.taken = false; }
   get rect() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }

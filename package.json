@@ -9,7 +9,9 @@
     "test": "node --test \"tests/*.test.js\"",
     "validate": "node tools/validate-levels.js",
     "ascii": "node tools/ascii.js",
-    "build": "node tools/bundle.js"
+    "build": "node tools/bundle.js",
+    "difficulty": "node tools/difficulty.js",
+    "smoke": "node tools/browser-smoke.mjs"
   },
   "engines": {
     "node": ">=18"

@@ -25,6 +25,13 @@ This is the feature inventory for the playable build on `stage3-full-game`. It l
 - Ends with “The Lesson Ends” card and buttons to enter 1-1, re-read, or return to the Folio.
 - Not part of campaign save progression; it is always available.
 
+## Story & cutscenes
+
+- In-engine letterboxed cutscenes (`src/story/cutscenes.js`) staged inside the live spread render: typewriter dialogue, guest actors (Sir Cochlea, the Pumice Wraith, Brother Aldous's shadow-hand), SFX stingers, hold-Esc/button skip, seen-tracking in the save, and replay of the opening from the Folio panel.
+- Scenes: Prologue (1384, the tear, Rubric wakes — interactive jump), Cochlea rescue (interactive nib-snip), Wraith appearances/taunts ("Only the spotless endures"), boss intros, Chapter 6 under-script diary reveal (interactive fold), post-Wraith vermilion flooding (interactive blot), finale Colophon stitching (interactive nib), and the epilogue ink-heart stamp (interactive blot — `world.heartStamp`).
+- Seven Colophons: one awarded per chapter completion (save `colophons[]`), shown as ✦ on the title screen.
+- Every cutscene contains an interactive verb prompt; dialogue advances with Space/X/Enter/click and reduced-motion makes text instant.
+
 ## Movement and platforming
 
 - High-acceleration run with fast turn-around and a red-ink skid curl.
@@ -38,7 +45,7 @@ This is the feature inventory for the playable build on `stage3-full-game`. It l
 ## Ink verbs
 
 - **Ink-Dive / Ink-Burst** — hold DIVE in wet ink to swim in 8 directions at 1.6× run speed; burst out at 1.85× with momentum decay; gold leaf multiplies the burst.
-- **Split-Nib Strike** — forward/up slash; downward **Pogo Bounce** on enemies, seals, and thorn surfaces; refreshes air control. Hares, Chargers, Beetles, and Moths are killed by a forward strike; snails clang unless pogoed.
+- **Split-Nib Strike** — 52px reach (0.20s active, 0.18s cooldown) forward/up slash arcs; a landed forward flick lunges Rubric forward, threads/bells/projectiles can all resolve in one swing, and projectiles are **deflected** back rather than deleted. Downward **Pogo Bounce** on enemies, seals, and thorn surfaces refreshes the nib cooldown for aerial chains. Hares, Chargers, Beetles, and Moths are killed by a forward strike; snails clang unless pogoed. Bell/thread/gate nib interactions appear in 1-2, 2-3, 5-4 and the Tutorial. Hitstop (35–50ms) punctuates kills, bells, deflects and boss hits.
 - **Blot-Drop** — 3 ink pips, refilled on dry ground or in wet ink; airborne drop becomes a fast slam; leaves a 2.5-tile wet patch that is diveable and transferable.
 - **Wax Pins** — 1 pin from Chapter III, 2 from Chapter V; pin a folded plank/bridge/lantern to keep it on your side after unfolding; recall with the same key. The tutorial teaches it on a folded bridge.
 - **Crease-Vault** — jump within 1.5 tiles of the active crease during the fold snap window for a 1.4× jump and gold dust.
@@ -52,6 +59,7 @@ This is the feature inventory for the playable build on `stage3-full-game`. It l
 - 45° diagonal creases (Chapter IV onward).
 - Dual creases (Chapter VI), with the nearest crease selected automatically.
 - Ghost-layer rendering of folded geometry in translucent sepia with crosshatch and shadow.
+- **Crease guide** (`TerrainPainter.drawFoldGuide`): a quiet crease in the vellum — soft groove, hairline highlight, and a stitched gold thread. No arrows or chevrons; direction is learned from the fold animation itself. (`foldTravelDir` and `World.foldPreview` remain available in the model.)
 - 60 ms anticipation, 200 ms animated fold, collision switch at the midpoint.
 - Toggle or hold fold mode in settings.
 - Singeing crease support: a folded crease burns out after 3 seconds and snaps open (used in 7-4).
@@ -118,21 +126,23 @@ All bosses use the same damage pipeline: pogo/nib hits, hurt flash, contact dama
 - Title: Continue, New Game, Chapters, Settings, Controls & Tutorial, Credits.
 - New Game requires a second confirming press within 3 seconds.
 - Chapter select with per-chapter completion, seals, vials, and locked/unlocked states.
-- Settings: master/music/SFX volume, mute, screen shake, reduce motion, colorblind palette, extra ink pips, invincibility, hints, fold mode (toggle/hold).
+- Settings: master/music/SFX volume, mute, screen shake, reduce motion, colorblind palette, extra ink pips, invincibility, hints, fold mode (toggle/hold), game-speed slider (60–100%), long-lasting imprints (2×). Full in-panel key remapping (persisted in save) and standard-mapping gamepad support (axes + buttons, see `Input.pollGamepad`).
+- **Meta**: Sir Cochlea's Illustrated Gallery dossiers (every 5 seals), Master Illuminator chapter medals (no assists, under par), the secret Apocrypha gauntlet (35 seals, Folio button), deterministic seeded bot runs (`npm run difficulty` vulnerable-mode report), adaptive music low-pass filtering (folded/submerged), and a committed CDP browser smoke test (`npm run smoke`) + CI.
 - Controls & Tutorial panel with the full key list and ability explanations.
 - Credits/Colophon panel.
 - Pause: Resume, Return to Ribbon, Restart Spread, Controls, Settings, Quit to Folio.
 - Spread complete: seals, vial, time, best record, Next Spread, Re-read, Folio.
 - Chapter complete: chapter summary and next chapter.
 - FINIS screen with total time, seals, vials, and thanks.
-- Note peek: hold G near a note for the full Sir Cochlea text.
+- Note: tap G near a note to read/close the full Sir Cochlea text.
 - Reduced-motion mode lowers shake, particles, and fold sweep intensity.
 - Colorblind mode swaps the seal/vial/ink accent palette for higher-contrast hues.
 - Semantic `<button>` elements, visible focus rings, keyboard-only navigation, and ARIA labels on the main menus.
 
 ## Persistence and progression
 
-- `localStorage` save key `rubric.unbound.folio.save.v1`.
+- `localStorage` save key `rubric.unbound.folio.save.v1`. When served by `npm start`, every save is also mirrored to `~/.rubric-folio/save.json` via `/api/save` (temporary playtest build; the built game uses localStorage only).
+- **Playtest log (temporary):** per-spread deaths/time/attempts/completion shown as a table in the Folio, with Finish & export writing `playtest.md`/`.csv`/`.json` to `~/.rubric-folio/`.
 - Per-spread best seals, vial, time, and deaths.
 - Chapter unlock, spread unlock, epilogue unlock, and `finished` flag.
 - Settings persist with progress.
