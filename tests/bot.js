@@ -93,6 +93,23 @@ export class Bot {
         if (Math.hypot(cx - p.x, cy - p.y) < 90) { acts.push('nib'); if (cy > p.y + 8) acts.push('down'); else if (cy < p.y - 8) acts.push('up'); this.nibCd = 0.3; break; }
       }
     }
+    // Basic combat: nib an enemy that is actually in reach (vulnerable runs).
+    if (this.nibCd <= 0 && !acts.includes('nib')) {
+      for (const list of [w.snails, w.hares, w.chargers, w.beetles, w.spiders, w.cherubs, w.mites, w.moths]) {
+        let hit = false;
+        for (const e of list) {
+          if (!e.alive) continue;
+          const r = w.effRect(e);
+          const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+          if (Math.hypot(cx - p.x, cy - p.y) < 58) {
+            acts.push('nib');
+            if (cy < p.y - 14) acts.push('up'); else if (cy > p.y + 16 && !p.grounded) acts.push('down');
+            this.nibCd = 0.3; hit = true; break;
+          }
+        }
+        if (hit) break;
+      }
+    }
     if (nearGoal && p.grounded) { /* let the exit trigger */ }
     return acts;
   }

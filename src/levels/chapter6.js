@@ -29,6 +29,7 @@ function underScript() {
   s.under(3, 14, 3); s.under(6, 12, 3); s.under(9, 10, 3);
   s.under(14, 14, 3); s.under(17, 12, 3);
   s.vine(23, 9, 3); s.vine(26, 13, 3); s.vine(26, 10, 3); s.vine(26, 7, 3); s.vine(26, 6, 3);
+  s.crumble(20, 9, 3); // strikethrough shortcut over the seal pocket — mind the 0.6s shake
   s.start(2, 15); s.exit(27, 5); s.note(3, 15); s.check(15, 13);
   s.seal(7, 10); s.seal(18, 10); s.vial(26, 5);
   s.enemy('M', 13, 15); s.enemy('M', 24, 15);
@@ -48,6 +49,7 @@ function scrapedMargin() {
   s.vine(24, 9, 3); s.vine(27, 6, 3);
   s.start(2, 15); s.exit(28, 5); s.note(3, 15); s.check(12, 8);
   s.seal(6, 10); s.seal(21, 8); s.vial(27, 5);
+  s.blight(22, 2, 9, 5); // Eraser Blight creeps here: eats ink, solidifies under-script
   s.enemy('M', 12, 15); s.enemy('M', 25, 15); s.enemy('S', 13, 8);
   s.entities.push({ type: 'blade', x: 12, y: 7, w: 2, h: 1, axis: 'x', range: 4, period: 4 });
   s.addDeco({ type: 'scratch', x: 3, y: 5, w: 8 });

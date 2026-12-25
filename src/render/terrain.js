@@ -1,6 +1,7 @@
 // Terrain, wet ink, and the physical page fold.
 import { TILE, VIEW_W, VIEW_H, T, isSolidTile } from '../core/config.js';
 import { TAU, clamp, hash2, rgba, shade, mix, roundRect, glow } from './palette.js';
+import { foldTravelDir } from '../world/fold.js';
 
 const S = (t) => isSolidTile(t);
 
@@ -26,10 +27,78 @@ export class TerrainPainter {
         if (t === T.GOLD) { this.gold(ctx, art, tx, ty); continue; }
         if (t === T.RULER) { this.ruler(ctx, art, tx, ty); continue; }
         if (t === T.CHAR) { this.char(ctx, art, tx, ty); continue; }
+        if (raw === T.CRUMBLE && t !== T.EMPTY) { this.crumble(ctx, world, art, tx, ty); continue; }
+        if (raw === T.CRUMBLE) continue;
         if (t === T.INKSOLID) { this.callig(ctx, art, tx, ty, raw === T.UNDERS); continue; }
         if (t === T.SOLID) this.block(ctx, world, art, tx, ty, raw, raw === T.UNDERS);
       }
     }
+    this.drawBlight(ctx, world);
+  }
+
+  crumble(ctx, world, art, tx, ty) {
+    const x = tx * TILE + (world.crumbleShake?.(tx, ty) || 0), y = ty * TILE;
+    const c = world.crumbles?.get(`${tx},${ty}`);
+    ctx.fillStyle = c?.state === 'shaking' ? '#d8b98a' : '#c9b183';
+    ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = 'rgba(255,248,220,.5)'; ctx.fillRect(x, y, TILE, 3);
+    ctx.strokeStyle = 'rgba(90,40,24,.75)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(x + 3, y + 16); ctx.lineTo(x + 29, y + 13); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 5, y + 22); ctx.lineTo(x + 27, y + 24); ctx.stroke();
+    ctx.strokeStyle = 'rgba(60,30,16,.5)'; ctx.lineWidth = 1;
+    ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+  }
+
+  drawBlight(ctx, world) {
+    if (!world.blights?.length) return;
+    for (const b of world.blights) {
+      const x = b.x * TILE, y = b.y * TILE, w = b.w * TILE + b.grow, h = b.h * TILE;
+      ctx.fillStyle = `rgba(210,204,190,${0.16 + Math.sin(world.time * 2) * 0.03})`;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = 'rgba(120,112,96,.55)'; ctx.lineWidth = 1.4;
+      ctx.setLineDash([6, 5]); ctx.strokeRect(x + 1, y + 1, w - 2, h - 2); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(150,142,126,.8)';
+      ctx.font = '10px Georgia'; ctx.textAlign = 'left';
+      ctx.fillText('BLIGHT', x + 6, y + 14);
+    }
+  }
+
+  /* ------------------------------- fold guide ------------------------------- */
+  /** A quiet crease in the vellum: soft groove, hairline highlight, gold stitch. */
+  drawFoldGuide(ctx, world, art) {
+    if (!world.abilities?.fold) return;
+    if (world.settings?.creaseGuide === false) return;
+    const f = world.fold;
+    const c = f.state === 'flat' ? world.pickCrease() : world.crease;
+    if (!c) return;
+    const [nx, ny] = c.n;
+    const along = [-ny, nx];
+    const len = Math.hypot(VIEW_W, VIEW_H) * 1.2;
+    const x0 = c.px - along[0] * len, y0 = c.py - along[1] * len;
+    const x1 = c.px + along[0] * len, y1 = c.py + along[1] * len;
+    const scanning = f.state === 'flat';
+    const moving = f.state === 'folding' || f.state === 'unfolding' || f.state === 'anticipate';
+    const breathe = 0.5 + Math.sin(this.t * 1.6) * 0.5;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    // soft groove where the page bends
+    ctx.strokeStyle = rgba(art.ink, scanning ? 0.26 + breathe * 0.08 : moving ? 0.34 : 0.16);
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    // hairline highlight on the raised lip of the fold
+    ctx.strokeStyle = 'rgba(255,250,230,.4)'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x0 + nx * 2.5, y0 + ny * 2.5); ctx.lineTo(x1 + nx * 2.5, y1 + ny * 2.5);
+    ctx.stroke();
+    // stitched gold thread
+    ctx.setLineDash([12, 10]);
+    ctx.lineDashOffset = scanning ? -this.t * 4 : 0;
+    ctx.strokeStyle = rgba(art.gold, scanning ? 0.78 + breathe * 0.16 : moving ? 0.95 : 0.45);
+    ctx.lineWidth = 2.1;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
   }
 
   edges(world, tx, ty) {
@@ -41,7 +110,7 @@ export class TerrainPainter {
     const x = tx * TILE, y = ty * TILE, e = this.edges(world, tx, ty);
     const mirrored = !unders && world.tileAt(tx, ty) !== raw;
     const dark = world.chapter === 5 || world.chapter === 7;
-    const base = dark ? mix(art.paper2, '#000000', 0.18) : mix(art.paper2, '#5e4430', 0.26);
+    const base = dark ? mix(art.paper2, '#000000', 0.26) : mix(art.paper2, '#5e4430', 0.40);
     const top = dark ? mix(base, '#ffffff', 0.12) : shade(base, 0.08);
     const g = ctx.createLinearGradient(x, y, x, y + TILE);
     g.addColorStop(0, top); g.addColorStop(1, shade(base, -0.09));
@@ -56,6 +125,9 @@ export class TerrainPainter {
       ctx.fillStyle = rgba(art.ink, 0.7); ctx.fillRect(x, y, TILE, 2);
     }
     if (!e.down) {
+      // cast shadow onto the page below a floating ledge so it reads as a platform
+      ctx.fillStyle = 'rgba(45,28,10,.20)';
+      ctx.fillRect(x + 3, y + TILE + 1, TILE - 3, 5);
       const sh = ctx.createLinearGradient(0, y + TILE - 7, 0, y + TILE + 3);
       sh.addColorStop(0, 'rgba(40,22,8,0)'); sh.addColorStop(1, 'rgba(40,22,8,.32)');
       ctx.fillStyle = sh; ctx.fillRect(x, y + TILE - 7, TILE, 10);
@@ -140,11 +212,15 @@ export class TerrainPainter {
     const g = ctx.createLinearGradient(x, y, x, y + TILE);
     g.addColorStop(0, '#3a1c10'); g.addColorStop(1, '#160a05');
     ctx.fillStyle = g; ctx.fillRect(x, y, TILE, TILE);
-    ctx.strokeStyle = 'rgba(255,120,40,.55)'; ctx.lineWidth = 1;
+    // burnt-paper cracks and a soft ember glow along the top edge (no arrow shapes)
+    ctx.strokeStyle = 'rgba(255,130,50,.42)'; ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(x + 4, y + 6); ctx.lineTo(x + 12, y + 16); ctx.lineTo(x + 8, y + 26);
-    ctx.moveTo(x + 20, y + 3); ctx.lineTo(x + 24, y + 14); ctx.lineTo(x + 18, y + 22);
+    ctx.moveTo(x + 5, y + 6); ctx.lineTo(x + 10, y + 12); ctx.lineTo(x + 7, y + 19); ctx.lineTo(x + 12, y + 26);
+    ctx.moveTo(x + 21, y + 5); ctx.lineTo(x + 18, y + 13); ctx.lineTo(x + 25, y + 17); ctx.lineTo(x + 22, y + 25);
+    ctx.moveTo(x + 14, y + 27); ctx.lineTo(x + 17, y + 21);
     ctx.stroke();
+    ctx.fillStyle = 'rgba(255,150,60,.18)';
+    ctx.fillRect(x + 2, y + 1, TILE - 4, 3);
     ctx.fillStyle = 'rgba(255,140,50,.22)'; ctx.fillRect(x, y, TILE, 2);
   }
 

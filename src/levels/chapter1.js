@@ -29,6 +29,8 @@ function throughTheLetter() {
   s.start(2, 15); s.exit(29, 15); s.note(3, 15);
   s.seal(19, 10); s.check(23, 15);
   s.enemy('S', 27, 15);
+  s.entities.push({ type: 'bell', x: 24, y: 13, target: 'letter-gate' });
+  s.entities.push({ type: 'gate', id: 'letter-gate', x: 28, y: 13, w: 1, h: 3 });
   s.addDeco({ type: 'dropcap', x: 13, y: 8, char: 'I' });
   s.addDeco({ type: 'flourish', x: 20, y: 14, w: 5 });
   return s.def(M('1-2', 'Through the Letter', 'The story is terrain.',

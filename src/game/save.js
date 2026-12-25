@@ -5,12 +5,27 @@ export const DEFAULT_SETTINGS = {
   master: 0.85, music: 0.5, sfx: 0.8, mute: false,
   screenShake: true, reduceMotion: false, colorblind: false,
   extraPips: false, invincible: false, foldMode: 'toggle', hints: true,
+  gameSpeed: 1, imprintLong: false, creaseGuide: true, playtestLog: true,
 };
 
 const fresh = () => ({
-  version: 1, unlocked: 1, completed: {}, settings: { ...DEFAULT_SETTINGS },
+  version: 2, unlocked: 1, completed: {}, settings: { ...DEFAULT_SETTINGS },
   finished: false, seenIntro: false, lastChapter: 1, totalDeaths: 0, playSeconds: 0,
+  seenCutscenes: {}, colophons: [], medals: [], bindings: {},
 });
+
+/** v1 -> v2: add seenCutscenes/colophons/medals/bindings + new settings defaults. */
+export function migrateSave(data) {
+  const out = { ...fresh(), ...data };
+  out.version = 2;
+  out.seenCutscenes = data.seenCutscenes && typeof data.seenCutscenes === 'object' ? data.seenCutscenes : {};
+  out.colophons = Array.isArray(data.colophons) ? data.colophons : [];
+  out.medals = Array.isArray(data.medals) ? data.medals : [];
+  out.bindings = data.bindings && typeof data.bindings === 'object' ? data.bindings : {};
+  out.completed = data.completed && typeof data.completed === 'object' ? data.completed : {};
+  out.settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
+  return out;
+}
 
 const memory = new Map();
 const storage = {
@@ -23,17 +38,37 @@ export function loadSave() {
   const raw = storage.get(KEY);
   if (!raw) return fresh();
   try {
-    const data = JSON.parse(raw);
-    return {
-      ...fresh(), ...data,
-      completed: data.completed && typeof data.completed === 'object' ? data.completed : {},
-      settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) },
-    };
+    return migrateSave(JSON.parse(raw));
   } catch { return fresh(); }
 }
 
+// ---- Dev-server file mirror (temporary playtest build) ----
+// When served by `npm start`, progress is also POSTed to /api/save, which writes
+// <personal folder>/.rubric-folio/save.json. A plain browser build (or the built
+// single file) has no /api and silently relies on localStorage only.
+const apiBase = () => (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) ? '' : null;
+let pushTimer = null;
+
+export async function fetchRemoteSave() {
+  if (apiBase() === null || typeof fetch !== 'function') return null;
+  try {
+    const r = await fetch('/api/save', { cache: 'no-store' });
+    if (!r.ok) return null;
+    const data = await r.json();
+    return data && data.version ? data : null;
+  } catch { return null; }
+}
+
+function pushRemoteSave(save) {
+  if (apiBase() === null || typeof fetch !== 'function') return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => { fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(save) }).catch(() => {}); }, 250);
+}
+
 export function writeSave(save) {
+  save.updatedAt = Date.now();
   storage.set(KEY, JSON.stringify(save));
+  pushRemoteSave(save);
   return save;
 }
 

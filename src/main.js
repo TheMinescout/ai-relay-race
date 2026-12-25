@@ -1,6 +1,9 @@
 // Boot, fixed-step loop, session flow and the bridge between simulation, renderer, audio and UI.
 import { STEP } from './core/config.js';
-import { Input } from './core/input.js';
+import { Input, ScriptedInput, DEFAULT_BINDINGS } from './core/input.js';
+import { CUTSCENES, scenesForSpread } from './story/cutscenes.js';
+import { loadPlaytest, fetchRemotePlaytest, savePlaytest, resetPlaytest, recordAttempt, playtestTotals, playtestMarkdown, fmtPlay } from './game/playtest.js';
+import { APOCRYPHA, APOCRYPHA_CHAPTER, APOCRYPHA_REQUIREMENT } from './levels/apocrypha.js';
 import { World } from './world/world.js';
 import { Renderer } from './render/renderer.js';
 import { AudioEngine } from './audio/audio.js';
@@ -9,7 +12,7 @@ import { CHAPTERS, ROMAN } from './game/chapters.js';
 import { TUTORIAL_CHAPTER } from './levels/tutorial.js';
 import {
   loadSave, writeSave, clearSave, recordSpread, firstPlayableSpread,
-  totalCollected, spreadSealCount, spreadVialCount,
+  totalCollected, spreadSealCount, spreadVialCount, fetchRemoteSave, migrateSave,
 } from './game/save.js';
 
 class Game {
@@ -19,16 +22,21 @@ class Game {
     this.audio.apply(this.save.settings);
     this.canvas = document.getElementById('game');
     this.renderer = new Renderer(this.canvas);
-    this.input = new Input();
+    this.input = new Input({ ...DEFAULT_BINDINGS, ...(this.save.bindings || {}) });
+    this.remapping = null;
     this.input.attach(window);
     this.ui = new UI({ onAction: (a, b) => this.action(a, b), onSettings: (s) => this.applySettings(s) });
     this.state = 'title'; this.world = null; this.chapter = CHAPTERS[0]; this.spread = CHAPTERS[0].spreads[0];
     this.ci = 0; this.si = 0; this.elapsed = 0; this.deaths = 0; this.acc = 0;
     this.last = performance.now(); this.newGameArmed = 0; this.returnScreen = 'title';
     this.audioReady = false; this.controlsT = 0; this.noteOpen = false; this.noteRef = null; this.tutorial = false;
+    this.cut = null; this.cutAcc = 0; this.idleInput = new ScriptedInput(); this.apocrypha = false;
+    this.playtest = loadPlaytest();
+    this.syncRemote();
     this.ui.applyComfort(this.save.settings);
     this.ui.setSettings(this.save.settings);
     this.ui.titleProgress(this.save);
+    this.ui.refreshRemapLabels(this.input.bindings);
     this.ui.show('title');
     this.ui.hud(false);
     const wake = () => this.wake();
@@ -40,6 +48,57 @@ class Game {
     window.addEventListener('keydown', (e) => this.menuKey(e));
     this.loop = this.loop.bind(this);
     requestAnimationFrame(this.loop);
+  }
+
+  async syncRemote() {
+    // Temporary playtest build: prefer the file-backed save/playtest in <personal folder>/.rubric-folio
+    // when it is newer than the browser copy (so progress survives across browsers/reloads).
+    try {
+      const [rs, rp] = await Promise.all([fetchRemoteSave(), fetchRemotePlaytest()]);
+      if (rs && (rs.updatedAt || 0) > (this.save.updatedAt || 0)) {
+        this.save = migrateSave(rs);
+        this.ui.setSettings(this.save.settings); this.ui.applyComfort(this.save.settings);
+        this.ui.titleProgress(this.save);
+        if (this.state === 'title') this.ui.show('title');
+      } else if ((this.save.updatedAt || 0) > (rs?.updatedAt || 0)) writeSave(this.save);
+      if (rp && (rp.updatedAt || 0) > (this.playtest.updatedAt || 0)) this.playtest = { ...this.playtest, ...rp, entries: rp.entries || {} };
+    } catch {}
+  }
+
+  spreadOrder(id) {
+    const flat = CHAPTERS.flatMap((c) => c.spreads);
+    const i = flat.findIndex((s) => s.id === id);
+    return i < 0 ? 999 : i;
+  }
+
+  /** Add the current attempt (or completed run) to the temporary playtest log. */
+  recordPlaytest(completed) {
+    if (this.save.settings.playtestLog === false) return;
+    if (!this.world || !this.spread || this.tutorial || this.apocrypha) return;
+    if (this.world._ptRecorded) return;
+    this.world._ptRecorded = true;
+    recordAttempt(this.playtest, {
+      id: this.spread.id, title: this.spread.title, chapter: this.chapter.name,
+      order: this.spreadOrder(this.spread.id), seconds: this.elapsed, deaths: this.world.deaths || 0, completed,
+    });
+    savePlaytest(this.playtest);
+  }
+
+  finishPlaytest() {
+    this.recordPlaytest(false);
+    this.playtest.finishedAt = Date.now(); this.playtest.exported = true;
+    savePlaytest(this.playtest, true);
+    const md = playtestMarkdown(this.playtest);
+    this.lastPlaytestMd = md;
+    try {
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'rubric-playtest-report.md';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } catch {}
+    this.ui.toast('Playtest report saved to ~/.rubric-folio/playtest.md (and downloaded).', 4200);
+    this.openChapters();
   }
 
   wake() {
@@ -57,7 +116,7 @@ class Game {
     const s = this.save.settings;
     return {
       screenShake: s.screenShake, reduceMotion: s.reduceMotion, colorblind: s.colorblind,
-      extraPips: s.extraPips, invincible: s.invincible, foldMode: s.foldMode, imprintMult: 1,
+      extraPips: s.extraPips, invincible: s.invincible, foldMode: s.foldMode, imprintMult: s.imprintLong ? 2 : 1, creaseGuide: s.creaseGuide !== false,
     };
   }
 
@@ -69,6 +128,7 @@ class Game {
     });
     this.elapsed = 0;
     this.deaths = 0;
+    this.world._ptRecorded = false;
   }
 
   showIntro(ci, si) {
@@ -99,6 +159,14 @@ class Game {
   }
 
   beginSpread() {
+    if (!this.tutorial && !this.apocrypha) {
+      const queue = scenesForSpread(this.save, this.ci, this.si, this.spread);
+      if (queue.length) { this.startCutsceneQueue(queue); return; }
+    }
+    this.beginSpreadPlay();
+  }
+
+  beginSpreadPlay() {
     this.createWorld();
     this.state = 'play';
     this.ui.show('play');
@@ -113,12 +181,185 @@ class Game {
     this.ui.pageTurn();
   }
 
+  // ---------------------------------------------------------- cutscenes
+  startCutsceneQueue(ids) {
+    this.cut = { queue: [...ids], qi: 0, id: null, scene: null, step: 0, stepData: null, chars: 0, promptT: 0, target: { ci: this.ci, si: this.si } };
+    this.cutAcc = 0;
+    this.loadScene(ids[0]);
+  }
+
+  loadScene(id) {
+    const scene = CUTSCENES[id];
+    if (!scene) { this.endCutscenes(); return; }
+    this.cut.id = id; this.cut.scene = scene; this.cut.step = 0;
+    if (!this.save.seenCutscenes) this.save.seenCutscenes = {};
+    this.save.seenCutscenes[id] = 1; writeSave(this.save);
+    const [ci, si] = scene.anchor;
+    this.ci = ci; this.si = si; this.chapter = CHAPTERS[ci]; this.spread = this.chapter.spreads[si];
+    this.tutorial = false;
+    this.createWorld();
+    this.world.settings.invincible = true; // staging is safe; story first
+    this.state = 'cutscene';
+    this.ui.show('play'); this.ui.hud(false); this.ui.hideToast();
+    this.ui.cutscene(true);
+    this.audio.duck(true);
+    this.enterStep(0);
+  }
+
+  endCutscenes() {
+    const t = this.cut?.target || { ci: this.ci, si: this.si };
+    this.cut = null;
+    this.ui.cutscene(false);
+    this.audio.duck(false);
+    this.ci = t.ci; this.si = t.si;
+    this.chapter = CHAPTERS[this.ci]; this.spread = this.chapter.spreads[this.si];
+    this.beginSpreadPlay();
+  }
+
+  skipCutscenes() {
+    if (!this.cut) return;
+    for (const id of this.cut.queue) { if (!this.save.seenCutscenes) this.save.seenCutscenes = {}; this.save.seenCutscenes[id] = 1; }
+    writeSave(this.save);
+    this.audio.sfx('page');
+    this.endCutscenes();
+  }
+
+  setGuest(step) {
+    const w = this.world, p = w.player;
+    if (!('guest' in step)) return; // actor persists across steps unless restaged/cleared
+    if (!step.guest) { w.guest = null; return; }
+    const at = step.at || 'right';
+    let x = p.x + 95, y = p.y + 13;
+    if (at === 'left') x = p.x - 95;
+    else if (at === 'trapped') {
+      x = Math.min(w.pxW - 80, p.x + 300);
+      y = y; // scan down to the first solid surface so the guest is staged visibly
+      for (let gy = 32; gy < w.pxH; gy += 8) { if (w.solidAtPx(x, gy)) { y = gy; break; } }
+    }
+    else if (at === 'above') { x = step.guest === 'hand' ? p.x + 120 : p.x + 170; y = step.guest === 'hand' ? 130 : 120; }
+    x = Math.max(60, Math.min(w.pxW - 60, x));
+    w.guest = { kind: step.guest, x, y, at, pose: at === 'trapped' ? 'trapped' : 'free', flooded: 0, seed: Math.random() * 6 };
+  }
+
+  followGuest() {
+    const w = this.world, g = w?.guest, p = w?.player;
+    if (!g || !p || g.at === 'above' || g.at === 'trapped') return;
+    const dx = g.at === 'left' ? -95 : 95;
+    g.x = Math.max(60, Math.min(w.pxW - 60, p.x + dx));
+    if (g.at !== 'above') g.y = p.y + 13;
+  }
+
+  doAct(act) {
+    const w = this.world, p = w.player;
+    if (!act || !w) return;
+    if (act === 'freeCochlea' && w.guest) {
+      w.guest.pose = 'free';
+      w.fx.burst(w.guest.x, w.guest.y - 20, 16, { color: '#7fb069', speed: 130, grav: 160 });
+      w.fx.addShake(2);
+    } else if (act === 'shake') w.fx.addShake(7);
+    else if (act === 'tear') w.fx.burst(p.x, p.y - 30, 10, { color: '#e63222', speed: 40, grav: 320, life: 0.9 });
+    else if (act === 'floodWraith') {
+      if (w.guest) { w.guest.flooded = 1; w.fx.burst(w.guest.x, w.guest.y - 40, 30, { color: '#e63222', speed: 200, grav: 60, life: 1.2 }); }
+      w.fx.addShake(3);
+    } else if (act === 'stampHeart') {
+      w.heartStamp = { x: p.x, y: p.y + 13 };
+      w.fx.burst(p.x, p.y, 26, { color: '#e63222', speed: 170, grav: 80, life: 1.1 });
+      w.fx.burst(p.x, p.y, 16, { color: '#ffd24a', speed: 220, grav: 40, life: 1.3 });
+    } else if (act === 'stitch') {
+      for (let i = 0; i < 3; i++) w.fx.burst(p.x + (i - 1) * 46, p.y - 10 - i * 12, 14, { color: '#ffd24a', speed: 160, grav: 30, life: 1 });
+      w.fx.addShake(3);
+    }
+  }
+
+  promptHint(a) {
+    const names = { jump: 'Space', nib: 'X', blot: 'V', fold: 'F', dive: 'Shift', move: '← →' };
+    return `Your turn — [${names[a] || a}] ❯`;
+  }
+
+  enterStep(i) {
+    const step = this.cut.scene.steps[i];
+    this.cut.step = i; this.cut.stepData = step; this.cut.chars = 0; this.cut.promptT = 0;
+    this.setGuest(step);
+    if (step.sfx) this.audio.sfx(step.sfx);
+    else if (/Cochlea|Rubric/.test(step.who || '')) this.audio.sfx('chirp');
+    if (step.act && !step.prompt) this.doAct(step.act);
+    if (step.fx) this.doAct(step.fx);
+    this.ui.cutsceneLine(step.who, '', step.prompt ? this.promptHint(step.prompt) : 'Space / X ❯');
+  }
+
+  advanceCutscene() {
+    if (!this.cut || this.state !== 'cutscene') return;
+    const step = this.cut.stepData;
+    if (step?.prompt) return; // interactive beats complete by doing, not advancing
+    if (this.cut.chars < step.text.length) { this.cut.chars = step.text.length; return; }
+    this.nextStep();
+  }
+
+  nextStep() {
+    if (!this.cut) return;
+    const step = this.cut.stepData;
+    if (step?.act && step?.prompt) this.doAct(step.act);
+    const n = this.cut.step + 1;
+    if (n < this.cut.scene.steps.length) { this.enterStep(n); return; }
+    this.cut.qi++;
+    const nextId = this.cut.queue[this.cut.qi];
+    if (nextId) this.loadScene(nextId);
+    else this.endCutscenes();
+  }
+
+  cutsceneStep(dt) {
+    if (!this.cut || !this.world) return;
+    const step = this.cut.stepData;
+    // Typewriter (instant under reduced motion).
+    const speed = this.save.settings.reduceMotion ? 1e9 : 52;
+    const before = Math.floor(this.cut.chars);
+    this.cut.chars = Math.min(step.text.length, this.cut.chars + dt * speed);
+    const now = Math.floor(this.cut.chars);
+    if (now !== before && now % 5 === 0) this.audio.sfx('quill');
+    this.ui.cutsceneLine(step.who, step.text.slice(0, now), step.prompt ? this.promptHint(step.prompt) : (now < step.text.length ? '' : 'Space / X ❯'));
+    this.cut.promptT += dt;
+    this.cutAcc += dt;
+    while (this.cutAcc >= STEP) {
+      this.cutAcc -= STEP;
+      this.input.latch();
+      if (step.prompt) {
+        const a = step.prompt;
+        let done = a === 'move' ? (this.input.down('left') || this.input.down('right')) : this.input.pressed(a);
+        if (done && step.act === 'freeCochlea') {
+          const g = this.world.guest, pp = this.world.player;
+          done = !!g && Math.hypot(g.x - pp.x, g.y - pp.y) < 120;
+        }
+        this.idleInput.feed([]);
+        this.world.update(STEP, this.input);
+        this.followGuest();
+        if (done && this.cut.promptT > 0.12) { this.nextStep(); return; }
+      } else {
+        if (this.input.pressed('jump') || this.input.pressed('nib') || this.input.pressed('confirm')) {
+          this.advanceCutscene();
+          if (!this.cut) return;
+        }
+        this.idleInput.feed([]);
+        this.world.update(STEP, this.idleInput);
+        this.followGuest();
+      }
+      if (!this.cut) return;
+    }
+  }
+
   finishSpread() {
     if (this.state !== 'play') return;
     if (this.tutorial) { this.finishTutorial(); return; }
+    if (this.apocrypha) {
+      this.apocrypha = false;
+      this.save.apocryphaDone = true; writeSave(this.save);
+      this.audio.sfx('exit'); this.ui.toast('✦ APOCRYPHA BEATEN — the rewritten surge is yours.', 4000);
+      this.transition(() => this.openChapters());
+      return;
+    }
     const seals = this.world.sealsTaken, sealsMax = spreadSealCount(this.spread);
     const vial = this.world.vialTaken, vialMax = spreadVialCount(this.spread);
     recordSpread(this.save, this.chapter, this.spread, { seals, vial, time: this.elapsed, deaths: this.world.deaths });
+    this.recordPlaytest(true);
     this.save.seenIntro = true;
     writeSave(this.save);
     this.state = 'spread';
@@ -152,12 +393,29 @@ class Game {
       maxSeals += spreadSealCount(s); maxVials += spreadVialCount(s);
     }
     const last = this.ci === CHAPTERS.length - 1;
+    if (!Array.isArray(this.save.colophons)) this.save.colophons = [];
+    const isColophonChapter = ch.number >= 1 && ch.number <= 7;
+    const freshColophon = isColophonChapter && !this.save.colophons.includes(ch.number);
+    if (freshColophon) this.save.colophons.push(ch.number);
+    if (!Array.isArray(this.save.medals)) this.save.medals = [];
+    let medal = false;
+    const st = this.save.settings;
+    if (isColophonChapter && !st.invincible && !st.extraPips && (st.gameSpeed || 1) >= 1) {
+      const total = ch.spreads.reduce((s, x) => s + (this.save.completed[x.id]?.time || 0), 0);
+      if (total > 0 && total <= ch.spreads.length * 25) {
+        medal = true;
+        if (!this.save.medals.includes(ch.number)) this.save.medals.push(ch.number);
+      }
+    }
+    writeSave(this.save);
     this.state = 'chapter';
-    this.ui.chapterComplete({ chapter: ch, roman: ROMAN[this.ci], seals, sealsMax: maxSeals, vials, vialsMax: maxVials, last });
+    this.ui.chapterComplete({ chapter: ch, roman: ROMAN[this.ci], seals, sealsMax: maxSeals, vials, vialsMax: maxVials, last, medal });
     this.ui.hud(false);
     this.audio.sfx('exit');
     this.audio.duck(true);
     this.ui.pageTurn();
+    if (freshColophon) this.ui.toast('✦ Colophon restored to the binding spine!', 3200);
+    this.ui.titleProgress(this.save);
     if (last) { this.save.finished = true; writeSave(this.save); }
   }
 
@@ -209,6 +467,7 @@ class Game {
 
   restartSpread() {
     if (!this.spread) return;
+    this.recordPlaytest(false);
     this.createWorld();
     this.state = 'play'; this.ui.show('play'); this.audio.duck(false);
     this.ui.toast('The spread begins again.');
@@ -217,6 +476,7 @@ class Game {
   openChapters() {
     this.state = 'chapters';
     this.ui.buildChapterGrid(this.save);
+    this.ui.buildPlaytest(this.playtest, this.save.settings.playtestLog !== false);
     this.ui.show('chapters');
     this.ui.hud(false);
     this.audio.duck(false);
@@ -260,6 +520,7 @@ class Game {
 
   action(name, el) {
     this.wake();
+    if ((this.state === 'play' || this.state === 'paused') && ['chapters', 'title', 'pick-chapter', 'pick-spread', 'apocrypha', 'tutorial', 'replay-scene', 'replay-opening'].includes(name)) this.recordPlaytest(false);
     switch (name) {
       case 'continue': {
         const spot = firstPlayableSpread(this.save, CHAPTERS);
@@ -288,6 +549,55 @@ class Game {
       case 'credits': this.openPanel('credits'); break;
       case 'back': this.back(); break;
       case 'begin': this.beginSpread(); break;
+      case 'remap': {
+        this.remapping = el?.dataset?.remap;
+        this.ui.toast(`Press a key for ${this.remapping}… (Esc cancels)`, 4000);
+        break;
+      }
+      case 'replay-scene': {
+        const scene = CUTSCENES[String(el)];
+        if (scene) {
+          const [ci, si] = scene.anchor;
+          this.ci = ci; this.si = si; this.chapter = CHAPTERS[ci]; this.spread = this.chapter.spreads[si]; this.tutorial = false; this.apocrypha = false;
+          this.startCutsceneQueue([String(el)]);
+        }
+        break;
+      }
+      case 'apocrypha': {
+        const { seals } = totalCollected(this.save, CHAPTERS);
+        if (seals < APOCRYPHA_REQUIREMENT) { this.ui.toast(`Apocrypha unlocks at ${APOCRYPHA_REQUIREMENT} seals (${seals} so far).`, 3000); break; }
+        this.apocrypha = true; this.tutorial = false;
+        this.chapter = APOCRYPHA_CHAPTER; this.spread = APOCRYPHA; this.ci = 0; this.si = 0;
+        this.createWorld(); this.state = 'play'; this.ui.show('play'); this.ui.hud(true);
+        this.audio.startMusic(5); this.ui.pageTurn();
+        this.ui.toast('Apocrypha — the rewritten surge. Good luck, little blot.', 3000);
+        break;
+      }
+      case 'finish-playtest': this.finishPlaytest(); break;
+      case 'reset-playtest': {
+        this.playtest = resetPlaytest(); this.playtest.startedAt = Date.now();
+        savePlaytest(this.playtest, true);
+        if (this.state === 'chapters') this.openChapters();
+        this.ui.toast('Playtest log cleared.');
+        break;
+      }
+      case 'download-playtest': {
+        const md = playtestMarkdown(this.playtest);
+        try {
+          const blob = new Blob([md], { type: 'text/markdown' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rubric-playtest-report.md';
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        } catch {}
+        this.ui.toast('Report downloaded.');
+        break;
+      }
+      case 'cut-skip': this.skipCutscenes(); break;
+      case 'cut-advance': this.advanceCutscene(); break;
+      case 'replay-opening': {
+        this.ci = 0; this.si = 0; this.chapter = CHAPTERS[0]; this.spread = CHAPTERS[0].spreads[0]; this.tutorial = false;
+        this.startCutsceneQueue(['prologue', 'rescue']);
+        break;
+      }
       case 'resume': this.resume(); break;
       case 'restart-checkpoint': this.restartCheckpoint(); break;
       case 'restart-spread': this.restartSpread(); break;
@@ -329,9 +639,25 @@ class Game {
     this.ui.applyComfort(this.save.settings);
     this.ui.updateOutputs(this.save.settings);
     if (this.world) this.world.settings = { ...this.world.settings, ...this.worldSettings() };
+    if (this.state === 'chapters') this.ui.buildPlaytest(this.playtest, this.save.settings.playtestLog !== false);
   }
 
   menuKey(e) {
+    if (this.remapping) {
+      e.preventDefault();
+      const action = this.remapping; this.remapping = null;
+      if (e.code !== 'Escape') {
+        if (!this.save.bindings) this.save.bindings = {};
+        this.save.bindings[action] = [e.code];
+        writeSave(this.save);
+        this.input.setBinding(action, [e.code]);
+        this.ui.toast(`${action} → ${e.code.replace('Key', '').replace('Arrow', '')}`);
+      } else this.ui.toast('Rebind cancelled.');
+      this.ui.refreshRemapLabels?.(this.input.bindings);
+      return;
+    }
+    if (this.state === 'cutscene' && e.code === 'Escape') { this.skipCutscenes(); e.preventDefault(); return; }
+    if (this.state === 'cutscene' && e.code === 'Enter') { this.advanceCutscene(); e.preventDefault(); return; }
     if (e.code === 'Escape') {
       if (this.state === 'paused') { this.resume(); e.preventDefault(); }
       else if (this.state === 'menu') { this.back(); e.preventDefault(); }
@@ -355,7 +681,7 @@ class Game {
       thwack: 'thwack', thwackUp: 'thwackUp', jam: 'jam', squirt: 'squirt', stamp: 'seal',
       pin: 'pin', recall: 'recall', pinDenied: 'ui', vault: 'burst', die: 'death', respawn: 'respawn',
       wraithPhase: 'roar', singeWarn: 'singeWarn', singeBurn: 'singeBurn', roar: 'roar',
-      noteShot: 'noteShot', quill: 'quill', scrape: 'scrape', colophon: 'seal',
+      noteShot: 'noteShot', quill: 'quill', scrape: 'scrape', colophon: 'seal', crumbleWarn: 'crumbleWarn', crumble: 'crumble',
     };
     if (map[name]) this.audio.sfx(map[name]);
     if (name === 'die') { this.deaths++; this.ui.toast('The page drinks you back…', 1200); }
@@ -411,6 +737,7 @@ class Game {
     else if (p.state === 'dive') text = 'Release <kbd>Shift</kbd> to Ink-Burst.';
     else if (w.ink.hasPx(p.x, p.y)) text = 'Hold <kbd>Shift</kbd> to Ink-Dive.';
     else if (w.def.surge) text = 'The surge is rising — climb!';
+    else if (w.abilities.fold && w.fold.state === 'flat') text = 'Press <kbd>F</kbd> to fold the page along the crease.';
     else if (w.fold.state === 'folded') text = 'Press <kbd>F</kbd> to unfold. <kbd>Q</kbd> pins lifted planks.';
     this.ui.hint(text);
   }
@@ -430,10 +757,18 @@ class Game {
   }
 
   loop(now) {
-    const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
+    const rawDt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
     this.last = now;
+    this.input.pollGamepad();
+    const speed = Math.max(0.5, Math.min(1.5, this.save.settings.gameSpeed || 1));
+    const dt = rawDt * speed;
     if (this.state === 'play') this.step(dt);
-    if (this.world && (this.state === 'play' || this.state === 'paused' || this.state === 'spread' || this.state === 'chapter')) {
+    else if (this.state === 'cutscene') this.cutsceneStep(dt);
+    if (this.world && this.audioReady) {
+      const p = this.world.player;
+      this.audio.setFilter(p?.state === 'dive' ? 'dive' : this.world.fold?.active ? 'folded' : 'normal');
+    }
+    if (this.world && (this.state === 'play' || this.state === 'paused' || this.state === 'spread' || this.state === 'chapter' || this.state === 'cutscene')) {
       this.renderer.render(this.world, { state: this.state }, dt);
     } else {
       this.renderer.renderMenu(dt);

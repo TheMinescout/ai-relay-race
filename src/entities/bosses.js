@@ -1,5 +1,6 @@
 // Chapter climax encounters. Each boss owns its own readable attack loop and exposes weakpoints the
 // player breaks with Nib-Bounces / Ink-Bursts. The renderer reads public fields, so bosses stay render-agnostic.
+import { rand } from '../core/rng.js';
 import { TILE } from '../core/config.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -13,7 +14,7 @@ export class Chimera {
       { x: 27.8 * TILE, y: 4.0 * TILE, hp: 3, max: 3, side: 1, fireT: 2.6, hurtT: 0, roar: 0, dead: false, kind: 'serpent' },
     ];
   }
-  reset() { this.t = 0; this.defeated = false; for (const h of this.heads) { h.hp = h.max; h.hurtT = 0; h.dead = false; h.fireT = 1.8 + Math.random(); } }
+  reset() { this.t = 0; this.defeated = false; for (const h of this.heads) { h.hp = h.max; h.hurtT = 0; h.dead = false; h.fireT = 1.8 + rand(); } }
   update(world, dt) {
     this.t += dt; this.intro = Math.max(0, this.intro - dt);
     const p = world.player;
@@ -119,8 +120,8 @@ export class Wraith {
     if (this.state === 'tele') {
       this.alpha = Math.max(0, 1 - this.stateT / 0.5);
       if (this.stateT >= 0.5) {
-        this.x = Math.max(4 * TILE, Math.min(world.pxW - 4 * TILE, p.x + (Math.random() - 0.5) * 420));
-        this.y = Math.max(3 * TILE, Math.min(world.pxH * 0.7, p.y - (120 + Math.random() * 80)));
+        this.x = Math.max(4 * TILE, Math.min(world.pxW - 4 * TILE, p.x + (rand() - 0.5) * 420));
+        this.y = Math.max(3 * TILE, Math.min(world.pxH * 0.7, p.y - (120 + rand() * 80)));
         this.state = 'float'; this.alpha = 1; this.stateT = 0;
       }
     } else {
@@ -152,7 +153,7 @@ export class Wraith {
       this.phase++;
       if (this.phase >= this.maxPhase) {
         this.defeated = true; world.emit('bossDown');
-        for (let i = 0; i < 6; i++) world.fx.burst(this.x + (Math.random() - 0.5) * 80, this.y + (Math.random() - 0.5) * 80, 30, { color: '#e63222', speed: 260, size: 5, life: 1.3 });
+        for (let i = 0; i < 6; i++) world.fx.burst(this.x + (rand() - 0.5) * 80, this.y + (rand() - 0.5) * 80, 30, { color: '#e63222', speed: 260, size: 5, life: 1.3 });
       } else {
         this.hp = this.maxHp; this.hurtT = 1.4;
         world.onWraithPhase(this.phase);
@@ -187,7 +188,7 @@ export class CinderSwarm {
     this.spawnT -= dt;
     if (this.spawnT <= 0 && !this.defeated) {
       this.spawnT = Math.max(0.7, 1.5 - this.anchors.filter((a) => a.lit).length * 0.1);
-      world.spawnProjectile({ kind: 'ember', x: 3 * TILE + Math.random() * (world.pxW - 6 * TILE), y: -20, vx: (Math.random() - 0.5) * 40, vy: 60, color: '#ff6a1e', w: 18, h: 18, life: 9 });
+      world.spawnProjectile({ kind: 'ember', x: 3 * TILE + rand() * (world.pxW - 6 * TILE), y: -20, vx: (rand() - 0.5) * 40, vy: 60, color: '#ff6a1e', w: 18, h: 18, life: 9 });
     }
     if (!this.defeated && this.anchors.every((a) => a.lit)) {
       this.defeated = true; world.emit('bossDown');

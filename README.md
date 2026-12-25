@@ -35,6 +35,21 @@ This pass focused on the issues found while playing the finished build.
 - **A real tutorial page.** “The First Lesson” teaches move, jump, fold, pin, blot, dive/burst, nib/bell, pogo, notes, checkpoints, and the page-corner exit. It ends with a lesson-complete card.
 - **4-5 exit moved to the floor** so the Leviathan arena is reliably completable after the boss; the bot and browser both finish it.
 
+## Story & cutscenes (new)
+
+The campaign now opens with the 1384 prologue — Brother Aldous, the tipped candle, the tear that becomes Rubric — staged as letterboxed in-engine cutscenes with dialogue, Sir Cochlea as a physical companion (rescued in 1-1 by a nib-snip), Wraith taunts, boss intros, the Chapter 6 under-script diary, post-boss vermilion flooding, Colophon stitching in the finale, and Rubric's ink-heart beside Aldous's signature in the epilogue. Every scene is skippable (Esc/button), seen-tracked, replayable from the Folio, and contains an interactive verb prompt. The Split-Nib was also rebuilt: 52px reach, longer active window, one-swing multi-target snips, projectile deflection, a lunge on connected forward flicks, pogo cooldown-refresh chains, and hitstop.
+
+## Playtest build (temporary): file-backed save + report
+
+When served with `npm start`, progress is mirrored to **`~/.rubric-folio/`** (your personal folder) instead of living only in the browser:
+
+- `save.json` — the normal save, written automatically as you play (so you can close the tab and `Continue` later).
+- `playtest.json` / `playtest.md` / `playtest.csv` — a running tally of per-spread **deaths, time, attempts and completion**.
+
+The **Folio** screen shows the live playtest table at the top. Press **Finish & export report** to finalize it (also downloads the Markdown table). The same report is written to `~/.rubric-folio/playtest.md`; hand that file back for tuning. Toggle it off in Settings → *Playtest log (temporary)*. Set `RUBRIC_DATA_DIR` to store the files elsewhere.
+
+> Restart `npm start` after updating so the new `/api/save` + `/api/playtest` endpoints are live. The build game itself still uses `localStorage` only.
+
 ## Controls
 
 | Action | Keys |

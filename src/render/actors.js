@@ -8,8 +8,11 @@ export class ActorPainter {
     if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
     if (p.state === 'dead') { ctx.save(); this.splat(ctx, art, p); ctx.restore(); return; }
     const bob = p.grounded && Math.abs(p.vx) < 10 ? Math.sin(this.t * 2.2) * 1.4 : 0;
+    // soft pale halo so the small vermilion sprite reads on busy or dark pages
+    glow(ctx, p.x, p.y + 2, 30, '#fff3d6', 0.16);
     ctx.save();
     ctx.translate(p.x, p.y + 13 + bob);
+    ctx.scale(1.16, 1.16);
     const lean = p.skidT > 0 ? -p.facing * 0.14 : Math.max(-0.1, Math.min(0.1, p.vx / 1600)) * (p.grounded ? 1 : 0.6);
     ctx.rotate(lean);
     ctx.scale(p.sx, p.sy);
@@ -25,6 +28,103 @@ export class ActorPainter {
         ctx.beginPath(); ctx.moveTo(p.x - p.facing * (18 + i * 6), y); ctx.lineTo(p.x - p.facing * (34 + i * 10), y); ctx.stroke();
       }
     }
+  }
+
+  /** Cutscene guest actors staged by Game (Sir Cochlea, the Wraith, Aldous's hand). */
+  drawGuest(ctx, world, art) {
+    const hs = world.heartStamp;
+    if (hs) {
+      ctx.save(); ctx.translate(hs.x, hs.y - 26 - Math.sin(this.t * 2) * 2);
+      ctx.fillStyle = '#e63222'; ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 12);
+      ctx.bezierCurveTo(-16, -2, -11, -15, 0, -6);
+      ctx.bezierCurveTo(11, -15, 16, -2, 0, 12);
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    const g = world.guest;
+    if (!g) return;
+    const bob = Math.sin(this.t * 2.4 + (g.seed || 0)) * 2;
+    ctx.save();
+    if (g.kind === 'hand') {
+      // Brother Aldous: a vast soft shadow of hand and quill drifting over the page.
+      ctx.translate(g.x, g.y + bob * 2);
+      ctx.globalAlpha = 0.34; ctx.fillStyle = '#241407';
+      ctx.beginPath(); ctx.ellipse(0, -150, 150, 190, 0.35, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(60, -60, 26, 95, 0.5, 0, TAU); ctx.fill();
+      // fingers of the shadow-hand, pressing the page
+      for (let i = 0; i < 4; i++) {
+        const fx = -95 + i * 52, fl = 95 - Math.abs(i - 1.5) * 12;
+        ctx.beginPath(); ctx.ellipse(fx, 58 - Math.abs(i - 1.5) * 8, 17, fl * 0.62, (i - 1.5) * 0.16, 0, TAU); ctx.fill();
+      }
+      ctx.beginPath(); ctx.ellipse(135, 8, 20, 62, 0.85, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.5; ctx.strokeStyle = '#120a04'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(20, -130); ctx.lineTo(105, 45); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.restore(); return;
+    }
+    ctx.translate(g.x, g.y + bob);
+    if (g.kind === 'cochlea') {
+      // Sir Cochlea: gilded snail-knight. Trapped pose flails; free pose stands proud.
+      const trapped = g.pose === 'trapped';
+      if (trapped) { ctx.strokeStyle = '#435d2f'; ctx.lineWidth = 3;
+        for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(i * 12, -8); ctx.quadraticCurveTo(i * 16, -34, i * 10 + Math.sin(this.t * 7 + i) * 5, -46); ctx.stroke(); } }
+      ctx.fillStyle = '#b8c98a';
+      ctx.beginPath(); ctx.ellipse(4, -6, 30, 13, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(28, -16, 12, 9, -0.3, 0, TAU); ctx.fill();
+      const shell = ctx.createRadialGradient(-8, -26, 3, -6, -24, 30);
+      shell.addColorStop(0, '#ffe29a'); shell.addColorStop(0.6, '#d9a82b'); shell.addColorStop(1, '#8a6a1e');
+      ctx.fillStyle = shell;
+      ctx.beginPath(); ctx.arc(-6, -24, 24, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#7a5a16'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-6, -24, 15, 0.4, 5.4); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-6, -24, 7, 2.6, 7.6); ctx.stroke();
+      // crooked tin helm + bookmarks
+      ctx.fillStyle = '#c9ced4'; ctx.strokeStyle = '#5a6068'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(18, -24); ctx.quadraticCurveTo(28, -40, 40, -26); ctx.lineTo(42, -20); ctx.lineTo(20, -19); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e63222';
+      ctx.fillRect(-18, -44, 5, 14); ctx.fillRect(-10, -46, 5, 13);
+      // eye stalks
+      ctx.strokeStyle = '#6d7f45'; ctx.lineWidth = 2.4;
+      for (const dx of [36, 44]) { ctx.beginPath(); ctx.moveTo(dx - 10, -20); ctx.quadraticCurveTo(dx - 6, -32, dx - 8 + Math.sin(this.t * 3 + dx) * 2, -36); ctx.stroke();
+        ctx.fillStyle = '#1b1410'; ctx.beginPath(); ctx.arc(dx - 8, -37, 2.2, 0, TAU); ctx.fill(); }
+      if (trapped) { ctx.fillStyle = '#e63222'; ctx.font = 'bold 15px Georgia'; ctx.textAlign = 'center'; ctx.fillText('!', 30, -52); }
+    } else if (g.kind === 'hares') {
+      // Trumpet hares cheering from the margin (Chapter VII assists).
+      for (let i = 0; i < 2; i++) {
+        const hx = (i - 0.5) * 64, hy = Math.abs(Math.sin(this.t * 5 + i * 2)) * -10;
+        ctx.save(); ctx.translate(hx, hy);
+        ctx.fillStyle = i ? '#d9c9a8' : '#efe3c2';
+        ctx.beginPath(); ctx.ellipse(0, -14, 15, 12, 0, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(6, -26, 9, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(2, -44, 4, 13, -0.25 + Math.sin(this.t * 6 + i) * 0.12, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(11, -43, 4, 12, 0.3, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#1b1410'; ctx.beginPath(); ctx.arc(9, -27, 1.8, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#b98a2e';
+        ctx.beginPath(); ctx.moveTo(13, -24); ctx.lineTo(30, -20); ctx.lineTo(13, -17); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    } else if (g.kind === 'wraith') {
+      const flood = g.flooded || 0;
+      ctx.fillStyle = flood > 0.4 ? '#f6e8e2' : '#efe9dc';
+      ctx.beginPath();
+      ctx.moveTo(-22, 0); ctx.quadraticCurveTo(-26, -62, -8, -78); ctx.quadraticCurveTo(0, -88, 10, -76);
+      ctx.quadraticCurveTo(26, -60, 22, 0); ctx.quadraticCurveTo(8, 7, 0, 2); ctx.quadraticCurveTo(-10, 8, -22, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#9a8d76'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = '#241d14';
+      ctx.beginPath(); ctx.ellipse(-7, -68, 3, 4.6, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(8, -68, 3, 4.6, 0, 0, TAU); ctx.fill();
+      // scrape-knife
+      ctx.save(); ctx.translate(24, -40); ctx.rotate(0.7 + Math.sin(this.t * 1.7) * 0.08);
+      ctx.fillStyle = '#d7dbe0'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(30, -6, 42, 4); ctx.quadraticCurveTo(24, 10, 2, 7); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#6a7078'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+      if (flood > 0) {
+        ctx.globalAlpha = Math.min(0.85, flood);
+        ctx.fillStyle = '#e63222';
+        for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.4; ctx.beginPath(); ctx.arc(Math.cos(a) * 13, -38 + Math.sin(a * 1.7) * 26, 3.4, 0, TAU); ctx.fill(); }
+        ctx.globalAlpha = 1;
+      }
+    }
+    ctx.restore();
   }
 
   shadow(ctx, x, y, w = 14) {
@@ -241,7 +341,7 @@ export class ActorPainter {
     const oy = p.y + (d === 'up' ? -10 : d === 'down' ? 10 : 0);
     ctx.save();
     ctx.translate(ox, oy); ctx.rotate(a);
-    const r = 21 + prog * 8;
+    const r = 38 + prog * 12;
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(255,246,214,.85)'; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.arc(0, 0, r, -0.9 + prog * 0.35, 0.55 + prog * 0.35); ctx.stroke();
@@ -395,9 +495,25 @@ export class ActorPainter {
     if (!e.dim) glow(ctx, r.x + r.w / 2, r.y + r.h / 2, 16, '#ff6a1e', 0.25);
   }
 
+  /** Attack telegraph: pulsing ring + "!" in the half-second before a boss fires. */
+  telegraph(ctx, x, y, t) {
+    if (t == null || t <= 0 || t > 0.55) return;
+    const pulse = 1 + Math.sin(this.t * 26) * 0.08;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,70,30,.9)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y, 40 * pulse, 0, TAU); ctx.stroke();
+    ctx.fillStyle = '#ff5a2a'; ctx.font = 'bold 26px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('!', x, y - 48 * pulse);
+    ctx.restore();
+  }
+
   drawBoss(ctx, world, art) {
     const b = world.boss;
-    if (!b) return;
+    if (!b || b.defeated) return;
+    if (b.kind === 'chimera') for (const h of b.heads) if (!h.dead) this.telegraph(ctx, h.x, h.y, h.fireT);
+    else if (b.kind === 'leviathan' && b.segs?.length) this.telegraph(ctx, b.segs[0].x, b.segs[0].y, b.fireT);
+    else if (b.kind === 'wraith') this.telegraph(ctx, b.x, b.y - 30, b.sweepT);
+    else if (b.kind === 'swarm' && b.fireT != null) this.telegraph(ctx, world.pxW / 2, 90, b.fireT);
     if (b.kind === 'chimera') this.chimera(ctx, world, art, b);
     else if (b.kind === 'leviathan') this.leviathan(ctx, world, art, b);
     else if (b.kind === 'wraith') this.wraith(ctx, world, art, b);
@@ -483,7 +599,7 @@ export class ActorPainter {
     ctx.save();
     ctx.globalAlpha = b.alpha;
     const x = b.x, y = b.y;
-    ctx.translate(x, y); ctx.scale(1.22, 1.22); ctx.translate(-x, -y);
+    ctx.translate(x, y); ctx.scale(1.5, 1.5); ctx.translate(-x, -y);
     glow(ctx, x, y, 80, b.hurtT > 0 ? '#e63222' : '#e8e4d8', 0.14);
     const g = ctx.createLinearGradient(x, y - 60, x, y + 60);
     g.addColorStop(0, 'rgba(250,248,240,.95)'); g.addColorStop(1, 'rgba(190,186,172,.35)');

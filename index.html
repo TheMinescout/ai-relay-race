@@ -43,6 +43,18 @@
       </div>
       <div id="hud-controls" class="smallcaps">← → move · <kbd>Space</kbd> jump · <kbd>Shift</kbd> dive · <kbd>X</kbd> nib · <kbd>F</kbd> fold · <kbd>Q</kbd> pin · <kbd>Esc</kbd> pause</div>
     </div>
+    <div id="letterbox-top" class="letterbox hidden" aria-hidden="true"></div>
+    <div id="letterbox-bottom" class="letterbox hidden" aria-hidden="true"></div>
+    <div id="cutscene-box" class="hidden" role="dialog" aria-label="Cutscene dialogue">
+      <div id="cutscene-who">Sir Cochlea</div>
+      <div id="cutscene-text"></div>
+      <div class="cutscene-foot">
+        <span id="cutscene-hint">Space / X ❯</span>
+        <span class="cutscene-btns">
+          <button type="button" class="rubric-btn small" data-action="cut-skip">Skip ❯❯</button>
+        </span>
+      </div>
+    </div>
     <section id="screen-title" class="screen active" data-screen="title">
       <div class="title-inner">
         <div class="title-flourish" aria-hidden="true">
@@ -72,9 +84,14 @@
     <section id="screen-chapters" class="screen" data-screen="chapters">
       <div class="panel wide parchment">
         <header class="panel-head"><h2>The Folio</h2><p class="sub">Choose a chapter. Seals and vials are kept per spread.</p></header>
+        <div id="playtest-panel" class="playtest-panel"></div>
         <div id="chapter-grid" class="chapter-grid"></div>
+        <div id="scene-replay" class="scene-replay"></div>
+        <div id="gallery-list" class="gallery-list"></div>
         <div class="panel-foot">
           <div id="chapter-totals" class="smallcaps"></div>
+          <button class="rubric-btn small" id="btn-apocrypha" data-action="apocrypha">Apocrypha · 35 seals</button>
+          <button class="rubric-btn small" data-action="replay-opening">Replay the Opening</button>
           <button class="rubric-btn small" data-action="title">Back to Title</button>
         </div>
       </div>
@@ -129,6 +146,10 @@
             <label class="toggle-row"><span>Invincible (assist)</span><input type="checkbox" id="set-invincible" /><i class="wax"></i></label>
             <label class="toggle-row"><span>Show hints</span><input type="checkbox" id="set-hints" /><i class="wax"></i></label>
             <label class="select-row"><span>Fold style</span><select id="set-fold"><option value="toggle">Toggle</option><option value="hold">Hold</option></select></label>
+            <label class="slider-row"><span>Game speed</span><input type="range" id="set-speed" min="0.6" max="1" step="0.05" /><output id="out-speed"></output></label>
+            <label class="toggle-row"><span>Long-lasting imprints (2×)</span><input type="checkbox" id="set-imprint" /><i class="wax"></i></label>
+            <label class="toggle-row"><span>Show fold crease guide</span><input type="checkbox" id="set-crease" /><i class="wax"></i></label>
+            <label class="toggle-row"><span>Playtest log (temporary)</span><input type="checkbox" id="set-playtest" /><i class="wax"></i></label>
           </div>
         </div>
         <div class="panel-foot">
@@ -157,12 +178,23 @@
               <tr><td><kbd>Esc</kbd> / <kbd>P</kbd></td><td>Pause</td></tr>
               <tr><td><kbd>R</kbd></td><td>Return to ribbon</td></tr>
             </table>
+            <h4 style="margin:12px 0 6px">Rebind (gamepad always on)</h4>
+            <div class="remap-grid">
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="jump">Jump · <span id="remap-jump">Space</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="dive">Dive · <span id="remap-dive">Shift</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="nib">Nib · <span id="remap-nib">X</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="blot">Blot · <span id="remap-blot">V</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="fold">Fold · <span id="remap-fold">F</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="pin">Pin · <span id="remap-pin">Q</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="peek">Note · <span id="remap-peek">G</span></button>
+              <button type="button" class="rubric-btn small" data-action="remap" data-remap="pause">Pause · <span id="remap-pause">Esc</span></button>
+            </div>
           </div>
           <div class="mechanic-cards">
             <article><h4>Ink-Dive &amp; Ink-Burst</h4><p>Hold <b>Dive</b> in wet ink to swim. Release to burst out with momentum — chain bursts across gaps. Gold leaf multiplies the burst.</p></article>
             <article><h4>Split-Nib Strike &amp; Pogo</h4><p><b>Nib</b> cuts threads, rings bells, snips projectiles and stuns enemies. Strike downward to pogo off shells, thorns and hazards.</p></article>
             <article><h4>Blot-Drop</h4><p>In the air, <b>Blot</b> slams down and splashes ink; on the ground or a wall it leaves a clinging blot. Three pips, refilled by dry ground or ink.</p></article>
-            <article><h4>Page-Fold</h4><p><b>Fold</b> lifts one half of the spread and mirrors it across the crease. A wall becomes a road. Jump as the fold snaps for a Crease-Vault.</p></article>
+            <article><h4>Page-Fold</h4><p><b>Fold</b> lifts one half of the spread and mirrors it across the crease. A wall becomes a road. Jump as the fold snaps for a Crease-Vault.</p><p class="fold-read">The gold crease always points the way the far page will travel — chevrons and the bold arrow mark its landing. Hold <b>H</b> to ghost the exact tiles it will bring to your side.</p></article>
             <article><h4>Wet-Ink Blotting</h4><p>Unfold while touching wet ink to leave a mirrored imprint on the bare half. Imprints are temporary platforms.</p></article>
             <article><h4>Wax Pins</h4><p>While folded, press <b>Pin</b> near a lifted plank to glue it to your side. Press again to recall it. Later chapters grant two pins.</p></article>
           </div>

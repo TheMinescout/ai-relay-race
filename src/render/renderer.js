@@ -34,6 +34,7 @@ export class Renderer {
     this.t += dt;
     this.terrain.t = this.t;
     this.objects.t = this.t;
+    this.actors.t = this.t;
     const ctx = this.ctx, art = this.art(world), settings = world.settings || {};
     // Reset every frame so a single unbalanced draw call cannot leave the canvas translated/scaled.
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -49,11 +50,13 @@ export class Renderer {
     this.terrain.drawTiles(ctx, world, art);
     this.terrain.drawInk(ctx, world, art);
     this.terrain.drawFoldBack(ctx, world, art);
+    this.terrain.drawFoldGuide(ctx, world, art);
     this.objects.drawWorldObjects(ctx, world, art);
     this.actors.drawEnemies(ctx, world, art);
     this.actors.drawBoss(ctx, world, art);
     this.objects.drawProjectiles(ctx, world, art);
     this.actors.drawPlayer(ctx, world, art);
+    this.actors.drawGuest(ctx, world, art);
     this.objects.drawFx(ctx, world);
     this.terrain.drawFoldFront(ctx, world, art);
     this.objects.drawLighting(ctx, world, art);

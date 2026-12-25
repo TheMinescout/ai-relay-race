@@ -154,14 +154,15 @@ export class Player {
     if (input.down('up')) this.nibDir = 'up';
     else if (input.down('down') && !this.grounded) this.nibDir = 'down';
     else this.nibDir = 'fwd';
+    // Forward flick carries a step of momentum (applied on connect in World.nibStrike).
     this.world.emit('nib');
   }
   nibRect() {
     const R = P.NIB_REACH;
     switch (this.nibDir) {
-      case 'up': return { x: this.x - 11, y: this.y - HH - R, w: 22, h: R };
-      case 'down': return { x: this.x - HW, y: this.y + HH - 2, w: HW * 2, h: R - 4 };
-      default: return { x: this.facing > 0 ? this.x + HW - 2 : this.x - HW - R + 2, y: this.y - 12, w: R, h: 24 };
+      case 'up': return { x: this.x - 15, y: this.y - HH - R, w: 30, h: R };
+      case 'down': return { x: this.x - HW - 3, y: this.y + HH - 2, w: HW * 2 + 6, h: R - 6 };
+      default: return { x: this.facing > 0 ? this.x + HW - 2 : this.x - HW - R + 2, y: this.y - 17, w: R, h: 34 };
     }
   }
   bounce() {
@@ -172,6 +173,7 @@ export class Player {
   pogo() {
     this.vy = -P.POGO_V; this.grounded = false; this.coyote = 0; this.jumping = false; this.slam = false;
     this.burstTimer = 0; this.wallLock = 0; this.nibHit = true; this.sx = 0.8; this.sy = 1.25; this.nibT = 0;
+    this.nibCd = 0; // pogo refreshes the nib, enabling pogo → slash → pogo aerial chains
     this.world.fx.burst(this.x, this.y + HH, 8, { color: '#d9a82b', speed: 140, grav: 200, angle: Math.PI / 2, spread: 2 });
   }
 

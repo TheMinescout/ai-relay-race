@@ -44,6 +44,8 @@ export class Crease {
     const y0 = Math.min(pts[0][1], pts[1][1]), y1 = Math.max(pts[0][1], pts[1][1]);
     return { ...r, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
+  /** Unit vector pointing INTO `side` (the direction the lifted page travels when folding onto it). */
+  travelDir(side) { const s = side === 1 ? 1 : -1; return [this.n[0] * s + 0, this.n[1] * s + 0]; }
   /** Signed distance of a point from the crease line (px). */
   distancePx(x, y) { return (x - this.px) * this.n[0] + (y - this.py) * this.n[1]; }
   /** Canvas transform [a,b,c,d,e,f] that squashes along the crease normal by factor s (s=1 identity, s=-1 reflection). */
@@ -74,8 +76,16 @@ export class Crease {
  *   a failed flip (no legal squirt) --> jam (bounce back, never crush)
  * `active` is the single source of truth for "is the mirrored layer currently solid/diveable?".
  */
-export class FoldState {
-  constructor() { this.reset(); }
+
+/** Where the page will travel for the *next* fold action, given the current phase.
+ *  flat/folding -> onto the home side; folded/unfolding -> back away to the far side.
+ *  Keyed off phase so the arrow never flips at the 50% collision switch. */
+export function foldTravelDir(crease, state, homeSide) {
+  const away = state === 'folded' || state === 'unfolding';
+  return away ? crease.travelDir(1 - homeSide) : crease.travelDir(homeSide);
+}
+
+export class FoldState {  constructor() { this.reset(); }
   reset() {
     this.state = 'flat'; this.t = 0; this.homeSide = 0; this.active = false;
     this.vaultT = 99; this.jamFrom = null; this.snap = 0;

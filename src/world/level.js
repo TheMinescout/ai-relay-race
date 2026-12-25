@@ -9,12 +9,13 @@
 //   S  Ink-Snail      T  Trumpet Hare      H  Halberdier charger     B  Iron-Gall Beetle
 //   D  Compass Spider Q  Astrolabe Cherub  M  Eraser Mite            F  Ember Moth
 //   K  Gold-Leaf Seal V  Pigment Vial      b  Bounce Blossom         L  Brass Bell
-//   n  Sir Cochlea note (uses def.note text)
+//   n  Sir Cochlea note (uses def.note text)   s  Strikethrough crumble platform
+// Regions (def.regions): {type:'blight',x,y,w,h} Eraser Blight (tiles); {type:'surge'|'updraft',...}
 import { T, TILE, CELLS_PER_TILE } from '../core/config.js';
 
 const CHAR_TILE = {
   '#': T.SOLID, R: T.RULER, G: T.GOLD, '=': T.ONEWAY, '^': T.THORN,
-  A: T.ACID, I: T.INKSOLID, U: T.UNDERS, X: T.CHAR,
+  A: T.ACID, I: T.INKSOLID, U: T.UNDERS, X: T.CHAR, s: T.CRUMBLE,
 };
 
 export const ENTITY_CHARS = 'STHBDQMFKVbLn';

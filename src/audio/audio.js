@@ -28,7 +28,8 @@ export class AudioEngine {
     this.master.gain.value = this.settings.mute ? 0 : this.settings.master;
     this.master.connect(this.ctx.destination);
     this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = this.settings.music;
-    this.musicGain.connect(this.master);
+    this.musicFilter = this.ctx.createBiquadFilter(); this.musicFilter.type = 'lowpass'; this.musicFilter.frequency.value = 16000; this.musicFilter.Q.value = 0.7;
+    this.musicGain.connect(this.musicFilter); this.musicFilter.connect(this.master);
     this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = this.settings.sfx;
     this.sfxGain.connect(this.master);
     const len = this.ctx.sampleRate;
@@ -49,6 +50,15 @@ export class AudioEngine {
     this.sfxGain.gain.setTargetAtTime(this.settings.sfx, t, 0.05);
   }
   duck(on) { this.ducked = on; this.apply({}); }
+
+  /** Adaptive GDD filter: paper-muted when folded, submerged-shimmer when diving. */
+  setFilter(mode) {
+    if (!this.musicFilter) return;
+    const f = mode === 'folded' ? 750 : mode === 'dive' ? 950 : 16000;
+    if (this._filterMode === mode) return;
+    this._filterMode = mode;
+    this.musicFilter.frequency.setTargetAtTime(f, this.ctx.currentTime, 0.18);
+  }
 
   tone(freq, dur, o = {}) {
     if (!this.ctx) return;
@@ -124,6 +134,9 @@ export class AudioEngine {
       case 'scrape': this.noise(0.3, { freq: 2400, to: 600, gain: 0.05, q: 1.6 }); break;
       case 'roar': this.tone(90, 0.5, { to: 55, type: 'sawtooth', gain: 0.07, filter: 400 }); this.noise(0.4, { freq: 300, gain: 0.06 }); break;
       case 'quill': this.noise(0.18, { freq: 1800, to: 700, gain: 0.05 }); break;
+      case 'chirp': this.tone(1180, 0.09, { to: 1560, type: 'sine', gain: 0.07 }); this.tone(1560, 0.1, { to: 1180, type: 'sine', gain: 0.06, delay: 0.1 }); break;
+      case 'crumbleWarn': this.noise(0.14, { freq: 500, gain: 0.07 }); break;
+      case 'crumble': this.noise(0.3, { freq: 300, type: 'lowpass', gain: 0.14 }); this.tone(90, 0.22, { to: 45, type: 'sine', gain: 0.12 }); break;
       case 'ui': this.tone(620, 0.05, { type: 'triangle', gain: 0.04 }); break;
       case 'page': this.noise(0.55, { freq: 500, to: 1600, gain: 0.06, q: 0.9 }); break;
       case 'singeWarn': this.tone(220, 0.12, { type: 'square', gain: 0.04 }); break;
